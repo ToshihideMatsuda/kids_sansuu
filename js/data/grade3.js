@@ -87,6 +87,8 @@
     ] },
     { id: 'g3u11', title: 'ぶんすう', dot: true, icon: '🍰', mext: 'A(6)ア(ア)〜(ウ)', area: A, make: [
       () => { const d = int(3, 10), n = int(1, d - 1), pie = d < 9 && pick([true, false]); return Q('いろの ところは ぜんたいの どれだけ？', { type: 'frac', n, d, pie, long: !pie }, words(fr(n, d), [fr(d - n, d), fr(n, d + 1), fr(n, d - 1 > n ? d - 1 : d + 2), fr(n + 1, d)]), { hint: 'したの かず（ぶんぼ）は、いくつに わけたか だよ。' }); },
+      () => { const d = int(3, 10), n = int(1, d - 1); return Q('いろの ところの ながさは なんm？', { type: 'strips', top: '1m', rows: [{ n: d, on: n, c: '#ff9d8a' }] }, words(fr(n, d), [fr(d - n, d), fr(n, d + 1), fr(n + 1, d)]), { hint: `1mを おなじ ながさに ${d}こに わけた 1つぶんは ${fr(1, d)}mだよ。` }); },
+      () => { const d = int(3, 10), n = int(2, d - 1), u = pick(['m', 'L']); return Q(`${fr(1, d)}${u}の ${n}つぶんは なん${u}？`, TEXT, words(fr(n, d), [fr(1, d * n), fr(n + 1, d), fr(1, d)]), { hint: `${fr(1, d)}が ${n}こで、ぶんしが ${n}に なるよ。` }); },
       () => { const d = int(4, 10), a = int(1, d - 2), b = int(1, d - 1 - a); return Q('ぶんすうの たしざん。いくつかな？', null, words(fr(a + b, d), [fr(a + b, d * 2), fr(a + b + 1, d), fr(Math.abs(a - b) || a + b + 2, d)]), { formula: `${fr(a, d)} ＋ ${fr(b, d)} ＝ ?`, hint: `${fr(1, d)}が なんこぶんに なるかな？` }); },
       () => { const d = int(4, 10), a = int(2, d - 1), b = int(1, a - 1); return Q('ぶんすうの ひきざん。いくつかな？', null, words(fr(a - b, d), [fr(a + b, d), fr(a - b + 1, d), fr(a - b, d - 1)]), { formula: `${fr(a, d)} − ${fr(b, d)} ＝ ?`, hint: `${fr(1, d)}が ${a}こから ${b}こを ひこう。` }); },
       () => { const d = int(3, 10), b = int(1, d - 1); return Q('1から ひくよ。いくつかな？', null, words(fr(d - b, d), [fr(b, d), fr(d - b + 1, d), fr(1, d), fr(d - b, d + 1)].filter((x) => x !== fr(d - b, d))), { formula: `1 − ${fr(b, d)} ＝ ?`, hint: `1は ${fr(d, d)}と おなじだよ。` }); },

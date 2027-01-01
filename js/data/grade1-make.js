@@ -6,6 +6,7 @@
   const name = (e) => root.V.names[e], n3 = (a, w = [], o = {}) => nums(a, w, { n: 3, ...o });
   const fruits = (k, max = 6) => until(() => some(FRUIT, k).map((e) => [e, int(1, max)]), (l) => new Set(l.map((x) => x[1])).size === k);
   const seq = (from, step, n = 4) => Array.from({ length: n }, (_, i) => from + i * step);
+  const hiki = (n) => n + ({ 1: 'ぴき', 3: 'びき', 6: 'ぴき', 8: 'ぴき', 10: 'ぴき' }[n] || 'ひき');
   const row = (list, at) => list.map((x, i) => (i === at ? '□' : x)).join('　');
 
   root.MAKE1 = {
@@ -33,11 +34,13 @@
       () => { const a = int(1, 6), b = int(1, Math.min(6, 10 - a)), [p, q] = some(THING, 2); return Q(`${p[1]}が ${a}つ、${q[1]}が ${b}つ。あわせて いくつ？`.replace(/10つ/g, '10'), { type: 'groups', e: p[0], a, e2: q[0], b }, n3(a + b), { formula: `${a} ＋ ${b} ＝ ?`, hint: `${a}から つづけて かぞえよう。` }); },
       () => { const a = int(1, 9), b = int(1, 10 - a); return Q(`${a} たす ${b} は いくつ？`, { type: 'frame', a, b }, n3(a + b), { formula: `${a} ＋ ${b} ＝ ?`, hint: 'まるを ぜんぶ かぞえて みよう。' }); },
       () => { const a = int(0, 10), z = pick([true, false]); return Q('0の たしざん。いくつかな？', null, n3(a, [0, 1]), { formula: z ? `${a} ＋ 0 ＝ ?` : `0 ＋ ${a} ＝ ?`, hint: '0は ひとつも ない こと。かずは かわらないよ。' }); },
+      () => { const k = int(2, 4), b = int(2, 7 - k), list = some(ANIMAL, k + b), t = name(list[k - 1]); return Q(`${t}は まえから ${k}ばんめ。${t}の うしろに ${hiki(b)} いるよ。みんなで なんびき？`, { type: 'line', list }, n3(k + b, [k + b - 1, k + b + 1]), { eq: `${k} ＋ ${b} ＝ ?`, hint: `まえから ${k}ばんめまでに、${hiki(k)} いるね。` }); },
     ],
     g1u05: [
       () => { const n = int(3, 10), x = int(1, n - 1), [e, t, w] = pick([['🎈', 'ふうせん', 'とんで いくと'], ['🍪', 'クッキー', 'たべると'], ['🍓', 'いちご', 'たべると'], ['🍬', 'あめ', 'あげると']]); return Q(`${t}が ${n}こ。${x}こ ${w}、のこりは なんこ？`, { type: 'away', e, n, x }, n3(n - x, [n + x]), { formula: `${n} − ${x} ＝ ?`, hint: 'のこって いるのを かぞえよう。' }); },
       () => { const a = int(3, 8), b = int(1, a - 1), [p, q] = pick([['🐶', '🦴'], ['🐰', '🥕'], ['🐵', '🍌'], ['🐻', '🍎'], ['🐱', '🐟']]), nm = { '🦴': 'ほね', '🐟': 'おさかな' }; return Q(`${name(p)}が ${a}、${nm[q] || name(q)}が ${b}。ちがいは いくつ？`, { type: 'match', a: p, an: a, b: q, bn: b }, n3(a - b, [a + b]), { formula: `${a} − ${b} ＝ ?`, hint: 'せんで つながって いないのは いくつかな？' }); },
       () => { const a = int(2, 10), b = int(1, a); return Q(`${a} ひく ${b} は いくつ？`, { type: 'away', e: pick(['🔵', '🟠', '🟢', '⭐']), n: a, x: b }, n3(a - b, [], { min: 0 }), { formula: `${a} − ${b} ＝ ?`, hint: 'きえて いないのを かぞえよう。' }); },
+      () => { const n = int(5, 7), k = int(2, n - 2), list = some(ANIMAL, n), t = name(list[k - 1]); return Q(`${hiki(n)} ならんで いるよ。${t}は まえから ${k}ばんめ。${t}の うしろには なんびき？`, { type: 'line', list }, n3(n - k, [n - k + 1, k]), { eq: `${n} − ${k} ＝ ?`, hint: `まえから ${k}ばんめまでに、${hiki(k)} いるね。` }); },
     ],
     g1u06: [
       () => { const list = some([3, 4, 5, 6, 7, 8, 9], 3), long = pick([true, false]); return Q(`いちばん ${long ? 'ながい' : 'みじかい'} えんぴつは どれかな？`, { type: 'pencils', list, tap: true }, tap(list.indexOf(long ? Math.max(...list) : Math.min(...list))), { hint: 'ひだりの はしは そろって いるよ。みぎを みて みよう。' }); },
