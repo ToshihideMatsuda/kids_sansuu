@@ -1,3 +1,7 @@
 .tools/
 .DS_Store
 __pycache__/
+ios/Local.xcconfig
+ios/build/
+xcuserdata/
+*.xcworkspace/

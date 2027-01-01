@@ -29,6 +29,7 @@ node tools/serve.js
 | `js/avatar.js` | 案内役ルナとソラ（表情: talk / happy / think） |
 | `js/audio.js` | BGM・効果音（その場で合成）と声の再生 |
 | `js/app.js` | 画面の流れ、星、記録 |
+| `ios/` | 公開サイトを全画面で開く iOS アプリ |
 | `docs/roadmap.md` | 学年ごとの計画と、まだ入っていない内容 |
 | `AGENTS.md` `CLAUDE.md` | AI に開発を頼むときの決まり（本文は `AGENTS.md`） |
 
@@ -68,3 +69,12 @@ cd .tools/Irodori-TTS && uv sync --extra cpu      # uv と ffmpeg が必要
 ## 教材について
 
 「小学校学習指導要領（平成29年告示）解説 算数編」（文部科学省）をもとにした独自教材です。文部科学省の認定・監修を受けたものではありません。
+
+## iOS アプリ
+
+`ios/HoshiSansuu.xcodeproj` は、公開サイトを全画面で開くアプリです。サイトを更新すればアプリの中身も新しくなり、入れ直しは要りません。
+
+1. `ios/Local.xcconfig` を作り、`DEVELOPMENT_TEAM = （自分のチーム ID）` と書く（コミットされません）。
+2. iPad をつなぎ、Xcode で開いて実行する。
+
+学習の記録は Safari とは別に保存されます。
