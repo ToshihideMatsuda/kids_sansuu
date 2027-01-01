@@ -11,7 +11,7 @@
   const S = (root.SANSUU = root.SANSUU || { grades: {} });
   S.grades[1] = [
     {
-      id: 'g1u01', title: '10までの かず', icon: '🍎', mext: 'A(1)ア・イ', area: 'A 数と計算',
+      id: 'g1u01', title: '10までの かず', icon: '🍎', mext: 'A(1)ア(ア)(イ)(ウ)', area: 'A 数と計算',
       scenes: [
         { caption: 'ものの かずを かぞえて みよう！', say: '今日は、ものの数をかぞえてみよう！', visual: { type: 'items', e: '🍓', n: 3 } },
         { caption: 'ひとつずつ ゆびで さして、いち、に、さん、し、ご。', say: 'ひとつずつ、指でさして、いち、に、さん、し、ご。', visual: { type: 'items', e: '🐤', n: 5, number: true, slow: true } },
@@ -19,7 +19,7 @@
       ],
     },
     {
-      id: 'g1u02', title: 'なんばんめ・どこかな', icon: '🚩', mext: 'A(1)イ・B(1)ウ', area: 'A 数と計算 / B 図形',
+      id: 'g1u02', title: 'なんばんめ・どこかな', icon: '🚩', mext: 'A(1)ア(イ)・B(1)ア(ウ)', area: 'A 数と計算 / B 図形',
       scenes: [
         { caption: 'どうぶつが ならんで いるよ。', say: '動物たちが、並んでいるよ。', visual: { type: 'line', list: ['🐶', '🐱', '🐰', '🐻'] } },
         { caption: 'まえから 1、2、3。うさぎは まえから 3ばんめ。', say: '前から、いち、に、さん。うさぎは、前から三番目だね。', visual: { type: 'line', list: ['🐶', '🐱', '🐰', '🐻'], count: 3 } },
@@ -27,7 +27,7 @@
       ],
     },
     {
-      id: 'g1u03', title: 'いくつと いくつ', icon: '🔟', mext: 'A(1)エ', area: 'A 数と計算',
+      id: 'g1u03', title: 'いくつと いくつ', icon: '🔟', mext: 'A(1)ア(エ)', area: 'A 数と計算',
       scenes: [
         { caption: 'かずは ふたつに わけられるよ。', say: '数は、二つに分けられるんだよ。', visual: { type: 'split', total: 5, a: 0 } },
         { caption: '5は、1と 4。', say: '五は、一と、四。', visual: { type: 'split', total: 5, a: 1, show: true } },
@@ -35,7 +35,7 @@
       ],
     },
     {
-      id: 'g1u04', title: 'たしざん', icon: '🐤', mext: 'A(2)ア・イ・ウ', area: 'A 数と計算',
+      id: 'g1u04', title: 'たしざん', icon: '🐤', mext: 'A(2)ア(ア)(イ)(ウ)', area: 'A 数と計算',
       scenes: [
         { caption: 'ひよこが 2わ いるよ。', say: 'ひよこが、二羽いるよ。', visual: { type: 'groups', e: '🐤', a: 2, b: 0 } },
         { caption: 'そこへ 1わ やって きた！ みんなで 3わ。', say: 'そこへ、いちわ、やってきた！みんなで、さんわになったね。', visual: { type: 'groups', e: '🐤', a: 2, b: 1, come: true } },
@@ -43,7 +43,7 @@
       ],
     },
     {
-      id: 'g1u05', title: 'ひきざん', icon: '🎈', mext: 'A(2)ア・イ・ウ', area: 'A 数と計算',
+      id: 'g1u05', title: 'ひきざん', icon: '🎈', mext: 'A(2)ア(ア)(イ)(ウ)', area: 'A 数と計算',
       scenes: [
         { caption: 'ふうせんが 4つ あるよ。', say: '風船が、四つあるよ。', visual: { type: 'away', e: '🎈', n: 4, x: 0 } },
         { caption: 'あっ、1つ とんで いった！ のこりは 3つ。', say: 'あっ、一つ飛んでいっちゃった！残りは、三つだね。', visual: { type: 'away', e: '🎈', n: 4, x: 1 } },
@@ -51,7 +51,7 @@
       ],
     },
     {
-      id: 'g1u06', title: 'くらべっこ', icon: '✏️', mext: 'C(1)ア・イ', area: 'C 測定',
+      id: 'g1u06', title: 'くらべっこ', icon: '✏️', mext: 'C(1)ア(ア)(イ)', area: 'C 測定',
       scenes: [
         { caption: 'ながさを くらべる ときは、はしを そろえるよ。', say: '長さをくらべるときは、端をそろえるよ。', visual: { type: 'pencils', list: [5, 8] } },
         { caption: 'みずの かさは、おなじ コップで なんばい かな？', say: '水のかさは、同じコップで、なんばいになるか、かぞえよう。', visual: { type: 'cups', list: [2, 3] } },
@@ -59,7 +59,7 @@
       ],
     },
     {
-      id: 'g1u07', title: 'えで せいり', icon: '📊', mext: 'D(1)ア', area: 'D データの活用',
+      id: 'g1u07', title: 'えで せいり', icon: '📊', mext: 'D(1)ア(ア)', area: 'D データの活用',
       scenes: [
         { caption: 'くだものが ばらばら。かぞえにくいね。', say: '果物が、ばらばら。これだと、かぞえにくいね。', visual: { type: 'scatter', list: ['🍎', '🍌', '🍎', '🍇', '🍌', '🍎'] } },
         { caption: 'おなじ なかまで、きれいに ならべて みよう。', say: '同じ仲間で、きれいに並べてみよう。', visual: { type: 'chart', list: [['🍎', 3], ['🍌', 2], ['🍇', 1]] } },
@@ -67,7 +67,7 @@
       ],
     },
     {
-      id: 'g1u08', title: 'おおきな かず', icon: '💯', mext: 'A(1)ウ・オ・カ・キ', area: 'A 数と計算',
+      id: 'g1u08', title: 'おおきな かず', icon: '💯', mext: 'A(1)ア(ウ)(オ)(カ)(キ)', area: 'A 数と計算',
       scenes: [
         { caption: 'たくさん ある ときは、10ずつ まとめよう。', say: 'たくさんあるときは、じゅうずつ、まとめよう。', visual: { type: 'sticks', tens: 1, ones: 0 } },
         { caption: '10の たばが 2つと、ばらが 3つ。', say: 'じゅうの束が二つと、ばらが三つ。', visual: { type: 'sticks', tens: 2, ones: 3 } },
@@ -75,7 +75,7 @@
       ],
     },
     {
-      id: 'g1u09', title: 'とけい', icon: '⏰', mext: 'C(2)ア', area: 'C 測定',
+      id: 'g1u09', title: 'とけい', icon: '⏰', mext: 'C(2)ア(ア)', area: 'C 測定',
       scenes: [
         { caption: 'みじかい はりは「なんじ」。', say: '短い針は、何時、を教えてくれるよ。', visual: { type: 'clock', h: 2, m: 0, focus: 'h' } },
         { caption: 'ながい はりが 12を さすと「ちょうど」。2じだね。', say: '長い針が、じゅう二をさすと、ちょうど。これは、二時だね。', visual: { type: 'clock', h: 2, m: 0, focus: 'm', label: '2じ' } },
@@ -83,7 +83,7 @@
       ],
     },
     {
-      id: 'g1u10', title: '10より おおきい けいさん', icon: '🚀', mext: 'A(2)ウ・エ', area: 'A 数と計算',
+      id: 'g1u10', title: '10より おおきい けいさん', icon: '🚀', mext: 'A(2)ア(ウ)(エ)', area: 'A 数と計算',
       scenes: [
         { caption: '9 たす 3 は いくつかな？', say: '九たす三は、いくつかな？', visual: { type: 'frame', a: 9, b: 3 } },
         { caption: '3から 1つ もらうと、9が 10に なるよ。', say: '三から一つもらうと、九がじゅうになるよ。', visual: { type: 'frame', a: 9, b: 3, move: true } },
@@ -91,7 +91,7 @@
       ],
     },
     {
-      id: 'g1u11', title: 'かたち あそび', icon: '🧊', mext: 'B(1)ア・イ', area: 'B 図形',
+      id: 'g1u11', title: 'かたち あそび', icon: '🧊', mext: 'B(1)ア(ア)(イ)', area: 'B 図形',
       scenes: [
         { caption: 'みの まわりには、いろいろな かたちが あるよ。', say: '身の回りには、いろいろな形があるよ。', visual: { type: 'solids', list: ['box', 'can', 'ball'] } },
         { caption: 'ボールは、どこから みても まるい。よく ころがるね。', say: 'ボールは、どこから見ても、まんまる。よく転がるね。', visual: { type: 'solids', list: ['ball'], roll: true } },

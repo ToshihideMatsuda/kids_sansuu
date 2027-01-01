@@ -37,12 +37,12 @@
       () => { const t = int(5, 9), a = int(1, t - 1), b = t - a; return Q(`${a}と ${b}で できる かずは、あと いくつで 10に なるかな？`, TEXT, N(10 - t), { eq: `${a} ＋ ${b} ＋ □ ＝ 10`, hint: `まず ${a}と ${b}で いくつかな？` }); },
     ],
     g1u04: [
-      () => { const a = int(1, 7), b = int(2, 10 - a), t = pick(EAT); return Q(`${t}が ${a}こ。なんこか もらって ${a + b}こに なったよ。なんこ もらった？`, TEXT, N(b), { eq: `${a} ＋ □ ＝ ${a + b}`, hint: `${a}から ${a + b}まで、いくつ ふえたかな？` }); },
+      () => { const k = int(2, 7), b = int(2, 10 - k), [p] = two(); return Q(`${p}は まえから ${k}ばんめに います。${p}の うしろに ${b}にん いるよ。みんなで なんにん？`, TEXT, N(k + b), { eq: `${k} ＋ ${b} ＝ ?`, hint: `まえから ${k}ばんめまでに、${k}にん いるね。` }); },
       () => { const a = int(2, 6), b = int(1, 10 - a), t = pick(['ふうせん', 'おはな', 'ビーだま']); return Q(`あかい ${t}が ${a}こ。あおは あかより ${b}こ おおいよ。あおは なんこ？`, TEXT, N(a + b), { eq: `${a} ＋ ${b} ＝ ?`, hint: 'おおい ほうを もとめるから…？' }); },
       () => { const n = int(5, 10), a = int(1, n - 1), bad = until(() => Array.from({ length: 3 }, () => [int(1, 6), int(1, 4)]), (l) => l.every(([x, y]) => x + y !== n) && new Set(l.map(String)).size === 3); return Q(`こたえが ${n}に なる しきは どれかな？`, TEXT, words(`${a} ＋ ${n - a}`, bad.map((x) => x.join(' ＋ '))), { hint: 'ひとつずつ けいさん して みよう。' }); },
     ],
     g1u05: [
-      () => { const n = int(4, 10), r = int(1, n - 2), t = pick(EAT); return Q(`${t}が ${n}こ。なんこか たべたら ${r}こに なったよ。なんこ たべた？`, TEXT, N(n - r), { eq: `${n} − □ ＝ ${r}`, hint: `${n}から ${r}まで、いくつ へったかな？` }); },
+      () => { const n = int(5, 10), k = int(2, n - 2), [p] = two(); return Q(`${n}にん ならんで います。${p}は まえから ${k}ばんめです。${p}の うしろには なんにん いるかな？`, TEXT, N(n - k), { eq: `${n} − ${k} ＝ ?`, hint: `まえから ${k}ばんめまでに、${k}にん いるね。` }); },
       () => { const a = int(5, 10), b = int(1, a - 2), [p, q] = two(), t = pick(EAT); return Q(`${p}は ${t}を ${a}こ もって います。${q}は ${b}こ すくないよ。${q}は なんこ？`, TEXT, N(a - b), { eq: `${a} − ${b} ＝ ?`, hint: 'すくない ほうを もとめるから…？' }); },
       () => { const n = int(1, 6), a = int(n + 1, 10), bad = until(() => Array.from({ length: 3 }, () => { const x = int(4, 10); return [x, int(1, x - 1)]; }), (l) => l.every(([x, y]) => x - y !== n) && new Set(l.map(String)).size === 3); return Q(`こたえが ${n}に なる しきは どれかな？`, TEXT, words(`${a} − ${a - n}`, bad.map((x) => x.join(' − '))), { hint: 'ひとつずつ けいさん して みよう。' }); },
     ],
@@ -62,7 +62,7 @@
       () => cards(2),
     ],
     g1u09: [
-      () => { const h = int(1, 12); return Q('ながい はりが ぐるっと 1まわり すると、なんじに なるかな？', { type: 'clock', h, m: 0 }, T(time(h + 1, 0)), { hint: 'ながい はりが 1まわりすると、みじかい はりは すうじ 1つぶん すすむよ。' }); },
+      () => { const h = int(1, 11), k = pick([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]); return Q(`みじかい はりが ${h}と ${h + 1}の あいだ、ながい はりが ${k}を さして いるよ。なんじ なんぷん？`, TEXT, T(time(h, k * 5)), { hint: 'ながい はりは、すうじ 1つで 5ふん すすむよ。' }); },
       () => { const h = int(1, 12), m = until(() => int(1, 59), (x) => x % 5); return Q('なんじ なんぷんかな？', { type: 'clock', h, m }, T(time(h, m)), { hint: '5、10、15と かぞえてから、ちいさい めもりを 1ずつ かぞえよう。' }); },
       () => { const h = int(1, 11); return Q(`みじかい はりが ${h}と ${h + 1}の あいだ、ながい はりが 6を さして いるよ。なんじ はん？`, TEXT, T(`${time(h, 0)}はん`), { hint: 'みじかい はりは、もう すぎた ほうの すうじを よむよ。' }); },
     ],
@@ -100,12 +100,12 @@
     g2u05: [
       () => cards(4),
       () => { const z = int(1, 3), d = [0, 1, 2, 3].map((i) => (i === z ? 0 : int(1, 9))); return Q(`${['千', '百', '十', '一'].map((w, i) => (d[i] ? `${w}のくらいが ${d[i]}` : '')).filter(Boolean).join('、')}、ほかの くらいは 0の かずは？`, TEXT, N(+d.join('')), { hint: 'なにも ない くらいには 0を かくよ。' }); },
-      () => { const a = int(11, 79), b = int(2, 9); return Q(`100を ${a}こと、10を ${b}こ あわせた かずは？`, TEXT, N(a * 100 + b * 10), { eq: `100 × ${a} ＋ 10 × ${b} ＝ ?`, hint: `100が ${a}こで ${a * 100}だよ。` }); },
+      () => { const a = int(11, 79), b = int(2, 9); return Q(`100を ${a}こと、10を ${b}こ あわせた かずは？`, TEXT, N(a * 100 + b * 10), { eq: `${a * 100} ＋ ${b * 10} ＝ ?`, hint: `100が ${a}こで ${a * 100}だよ。` }); },
     ],
     g2u06: [
       () => { const [a, b] = until(() => [int(12, 49), int(12, 39)], ([a, b]) => a % 10 && b % 10 && a % 10 + b % 10 > 10); return Q('かさの たしざん。なんL なんdL？', eq(`${L(a)} ＋ ${L(b)}`), T(L(a + b)), { hint: 'dLが 10 あつまったら、1Lに なるよ。' }); },
       () => { const l = int(1, 3), d = int(2, 9); return Q(`${l}Lの ジュースを ${d}dL のむと、のこりは なんdL？`, TEXT, N(l * 10 - d, 'dL'), { eq: `${l * 10} − ${d} ＝ ?`, hint: `${l}Lは ${l * 10}dLだよ。` }); },
-      () => { const l = int(1, 5), d = int(1, 9); return Q(`${l}L ${d}dLは なんmLかな？`, eq(`${l}L ${d}dL ＝ ?mL`), N(l * 1000 + d * 100, 'mL'), { eq: `1000 × ${l} ＋ 100 × ${d} ＝ ?`, hint: '1Lは 1000mL、1dLは 100mLだよ。' }); },
+      () => { const l = int(1, 5), d = int(1, 9); return Q(`${l}L ${d}dLは なんmLかな？`, eq(`${l}L ${d}dL ＝ ?mL`), N(l * 1000 + d * 100, 'mL'), { eq: `${l * 1000} ＋ ${d * 100} ＝ ?`, hint: '1Lは 1000mL、1dLは 100mLだよ。' }); },
     ],
     g2u07: [
       () => { const h = int(1, 11), m = int(5, 11) * 5, k = until(() => int(2, 10) * 5, (x) => x < m); return Q(`${time(h, m)}の ${fun(k)}まえは なんじ なんぷん？`, { type: 'clocks', list: [[null], [h, m]] }, T(time(h, m - k)), { hint: 'ながい はりを もどして みよう。' }); },
@@ -128,8 +128,8 @@
       () => { const n = int(4, 9), k = int(4, 9), c = int(2, n - 1); return Q(`●を 1れつに ${n}こずつ ${k}れつ ならべて、さいごの れつから ${c}こ とりました。のこりは なんこ？`, TEXT, N(n * k - c), { eq: `${n} × ${k} − ${c} ＝ ?`, hint: 'ぜんぶ ならべた かずから、とった かずを ひこう。' }); },
     ],
     g2u11: [
-      () => { const [t, k, bad, h] = pick([['4つの へんの ながさが ぜんぶ おなじで、かども ぜんぶ ちょっかくの', 'square', ['rhomb', 'rect', 'para', 'quad'], 'へんと かどの りょうほうを たしかめよう。'], ['かどは ぜんぶ ちょっかくだけど、ましかくでは ない', 'rect', ['square', 'rhomb', 'para', 'quad'], 'ながい へんと みじかい へんが あるよ。'], ['ちょっかくの かどが 1つだけ ある', 'rtri', ['square', 'rect', 'equi', 'tri'], 'ちょっかくは、しかくい かどの かたちだよ。']]), list = shuffle([k, ...some(bad, 3)].map((x) => ({ k: x, r: int(0, 11) * 30, c: pick(['#7cc9ff', '#ff9d8a', '#ffd76a', '#8fe0bf']) }))); return Q(`${t} かたちは どれかな？`, { type: 'polys', list, tap: true }, tap(list.findIndex((x) => x.k === k)), { hint: h }); },
-      () => { const a = int(2, 9); return Q(`まわりの ながさが ${a * 4}cmの ましかくが あります。1つの へんは なんcm？`, { type: 'polys', list: [{ k: 'square', c: '#7cc9ff' }] }, N(a, 'cm', { min: 1 }), { eq: `□ × 4 ＝ ${a * 4}`, hint: 'おなじ ながさの へんが 4つ あるよ。' }); },
+      () => { const [t, k, bad, h] = pick([['4つの へんの ながさが ぜんぶ おなじで、かども ぜんぶ ちょっかくの', 'square', ['rhomb', 'rect', 'para', 'quad'], 'へんと かどの りょうほうを たしかめよう。'], ['かどは ぜんぶ ちょっかくだけど、せいほうけいでは ない', 'rect', ['square', 'rhomb', 'para', 'quad'], 'ながい へんと みじかい へんが あるよ。'], ['ちょっかくの かどが 1つだけ ある', 'rtri', ['square', 'rect', 'equi', 'tri'], 'ちょっかくは、しかくい かどの かたちだよ。']]), list = shuffle([k, ...some(bad, 3)].map((x) => ({ k: x, r: int(0, 11) * 30, c: pick(['#7cc9ff', '#ff9d8a', '#ffd76a', '#8fe0bf']) }))); return Q(`${t} かたちは どれかな？`, { type: 'polys', list, tap: true }, tap(list.findIndex((x) => x.k === k)), { hint: h }); },
+      () => { const a = int(2, 9); return Q(`まわりの ながさが ${a * 4}cmの せいほうけいが あります。1つの へんは なんcm？`, { type: 'polys', list: [{ k: 'square', c: '#7cc9ff' }] }, N(a, 'cm', { min: 1 }), { eq: `□ × 4 ＝ ${a * 4}`, hint: 'おなじ ながさの へんが 4つ あるよ。' }); },
       () => { const a = int(2, 6), b = int(2, 6), w = pick(['へん', 'ちょうてん']); return Q(`さんかくけいが ${a}こ、しかくけいが ${b}こ あります。${w}は ぜんぶで いくつ？`, TEXT, N(a * 3 + b * 4), { eq: `3 × ${a} ＋ 4 × ${b} ＝ ?`, hint: 'さんかくけいは 3つ、しかくけいは 4つ あるよ。' }); },
     ],
     g2u12: [
@@ -205,12 +205,12 @@
     ],
     g3u13: [
       () => { const n = int(15, 79), b = int(12, 59); return Q(`そろばんの かずに ${b}を たすと いくつ？`, { type: 'soroban', n }, N(n + b), { eq: `${n} ＋ ${b} ＝ ?`, hint: 'まず そろばんの かずを よもう。' }); },
-      () => { const n = int(120, 480), b = int(12, 98); return Q(`そろばんの かずから ${b}を ひくと いくつ？`, { type: 'soroban', n }, N(n - b), { eq: `${n} − ${b} ＝ ?`, hint: 'まず そろばんの かずを よもう。' }); },
+      () => { const n = int(41, 98), b = int(12, 39); return Q(`そろばんの かずから ${b}を ひくと いくつ？`, { type: 'soroban', n }, N(n - b), { eq: `${n} − ${b} ＝ ?`, hint: 'まず そろばんの かずを よもう。' }); },
       () => { const d = [[int(0, 1), int(1, 4)], [int(0, 1), int(1, 4)], [int(0, 1), int(1, 4)]], t = d.map(([f, o], i) => `${['百', '十', '一'][i]}のくらいに ${f ? 'ごだま 1つと ' : ''}いちだま ${o}つ`).join('、'); return Q(`${t}。そろばんの かずは いくつ？`, TEXT, N(+d.map(([f, o]) => f * 5 + o).join('')), { hint: 'ごだまは 5、いちだまは 1つで 1だよ。' }); },
     ],
     g3u14: [
       () => { const r = int(2, 9), n = int(2, 5); return Q(`はんけい ${r}cmの ボールが ${n}こ、ぴったり はいって います。はこの よこの ながさは なんcm？`, { type: 'ballbox', n, label: '?' }, N(r * 2 * n, 'cm'), { eq: `${r} × 2 × ${n} ＝ ?`, hint: 'まず ボールの ちょっけいを もとめよう。' }); },
-      () => { const r = int(3, 20); return Q(`1つの へんが ${r * 2}cmの ましかくに、ぴったり はいる えんを かきます。えんの はんけいは なんcm？`, TEXT, N(r, 'cm', { min: 1 }), { eq: `${r * 2} ÷ 2 ＝ ?`, hint: 'ましかくの へんと、えんの ちょっけいは おなじ ながさだよ。' }); },
+      () => { const r = int(3, 20); return Q(`1つの へんが ${r * 2}cmの せいほうけいに、ぴったり はいる えんを かきます。えんの はんけいは なんcm？`, TEXT, N(r, 'cm', { min: 1 }), { eq: `${r * 2} ÷ 2 ＝ ?`, hint: 'せいほうけいの へんと、えんの ちょっけいは おなじ ながさだよ。' }); },
       () => { const r = int(2, 12), b = pick([true, false]); return Q(b ? `ちょっけい ${r * 4}cmの おおきい えんの なかに、おなじ ちいさい えんが 2つ ぴったり ならんで います。ちいさい えんの はんけいは？` : `はんけい ${r}cmの ちいさい えんが 2つ、おおきい えんの ちょっけいに ぴったり ならんで います。おおきい えんの はんけいは？`, TEXT, N(b ? r : r * 2, 'cm', { min: 1 }), { eq: b ? `${r * 4} ÷ 2 ÷ 2 ＝ ?` : `${r} × 2 × 2 ÷ 2 ＝ ?`, hint: 'おおきい えんの ちょっけいは、ちいさい えんの ちょっけい 2つぶんだよ。' }); },
     ],
     g3u15: [
