@@ -23,6 +23,14 @@ for (const [g, units] of Object.entries(S.grades)) {
           else if (!/[＝□]/.test(s) && !/くらいの すうじ|カード/.test(txt) && (s.match(/[\d.]+/g) || ['']).every((n) => txt.includes(n))) err('絵の欄が 問題文の繰り返し');
           if (txt.length > 34 && !/カード/.test(txt)) err('長い文章題に 字だけの絵');
         }
+        for (const t of [q.text, q.hint || '']) { // ふりがな付き漢字: 読みが元の文と同じで、その学年までの漢字だけか
+          const r = KANJI.ruby(t, +g), strip = (x) => x.replace(/<[^>]+>/g, '');
+          const RAW = { 九九: 'くく', 正方形: 'せいほうけい', 長方形: 'ちょうほうけい', 一: 'いち', 十: 'じゅう', 百: 'ひゃく', 千: 'せん' };
+          const yomi = (x) => strip(x).replace(/九九|正方形|長方形|[一十百千]/g, (k) => RAW[k]);
+          if (yomi(r.replace(/<ruby>.*?<rt>(.*?)<\/rt><\/ruby>/g, '$1')) !== yomi(t)) err('ふりがなが 元の文とちがう');
+          if ([...r.replace(/<rt>.*?<\/rt>/g, '')].some((c) => /[一-龥]/.test(c) && !(KANJI.gradeOf(c) >= 1 && KANJI.gradeOf(c) <= +g))) err('習っていない漢字');
+          if (/[一-龥]/.test(r.replace(/<ruby>.*?<\/ruby>/g, ''))) err('ふりがなの無い漢字');
+        }
         const size = q.choices ? q.choices.length : (html.match(/data-pick=/g) || []).length;
         if (!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < size)) err('答えが無い');
         if (q.choices && new Set(q.choices.map(String)).size !== size) err('選択肢が重複');

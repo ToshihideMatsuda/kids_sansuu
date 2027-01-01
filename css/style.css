@@ -209,3 +209,6 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 .quiz .paper{position:relative;touch-action:none}.ink{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:3}
 .rub{position:absolute;right:10px;bottom:10px;z-index:4;width:64px;height:64px;border-radius:20px;background:#e9eefcee;box-shadow:0 4px 0 #b9c6ee;display:grid;place-items:center;align-content:center;font-size:13px;line-height:1.1;color:var(--ink)}.rub svg{width:32px;height:32px}.rub[hidden]{display:none}.rub:active{transform:translateY(3px)}
 @media (max-width:600px){.rub{width:46px;height:46px;right:4px;bottom:4px;border-radius:16px;font-size:10px}.rub svg{width:23px;height:23px}.stage:has(.barg){padding-bottom:40px}.quiz .formula{padding-inline:46px}}
+/* ふりがな。1語の途中では折り返さない */
+.w{white-space:nowrap}ruby{ruby-align:center}rt{font-size:.48em;font-weight:500;line-height:1.1;letter-spacing:0;-webkit-user-select:none;user-select:none}
+.ask h2:has(ruby){line-height:1.55}.textonly .ask h2:has(ruby){line-height:2}.bubble:has(ruby){line-height:1.9}

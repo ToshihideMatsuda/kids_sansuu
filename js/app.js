@@ -40,6 +40,7 @@
   try { const w = localStorage.getItem('sansuu-who'); if (Luna.names[w]) Luna.who = w; } catch {} // 選んだ案内役は端末に残る
   const whoButtons = () => `<div class="who" role="radiogroup" aria-label="だれと いっしょに あそぶ？">${Object.entries(Luna.names).map(([w, n]) => `<button role="radio" aria-checked="${w === Luna.who}" data-who="${w}">${Luna.svg(w)}<b>${n}</b></button>`).join('')}</div>`;
   const count = () => `<small>${grade}ねん</small><span>${ICON.star}<b>${stars()}</b><em>/${max()}</em></span>${open() ? `<span class="sp">${kira(true)}<b>${reds()}</b><em>/${open()}</em></span>` : ''}`;
+  const K = (html) => KANJI.ruby(html, grade); // 問題文とヒントは、学年までに習う漢字にふりがなを付けて出す
   const counter = () => `<div class="counter" aria-label="${grade}ねんせいの ほし">${count()}</div>`;
   // 単元の星の並び。地図と問題の画面で同じものを出す。now = いま解いている枠
   const five = (u, now) => Array.from({ length: SET }, (_, i) => `<i class="${i < got(u) ? 'on' : ''} ${i === now ? 'now' : ''}">${ICON.star}</i>`).join('');
@@ -141,7 +142,7 @@
       const q = set[k], u = q.unit, sp = q.sp, slot = one ? q.slot : isClear(u) ? -1 : got(u), last = one && !sp && set[k + 1]?.sp;
       const input = GEN.blanks(q), opts = input ? null : q.choices, long = opts ? Math.max(...opts.map((c) => [...c.replace(/<[^>]+>/g, '')].reduce((w, x) => w + (x > '\u2fff' ? 1.7 : 1), 0))) : 0;
       const my = screen(sp ? 'quiz special' : 'quiz', `<header><button class="round" id="home" aria-label="ほしの ちずへ">${ICON.home}</button><div class="steps" aria-label="${set.length}もんちゅう ${k + 1}もんめ">${five(u, slot)}${isClear(u) ? three(u, slot) : ''}</div>${sp ? `<span class="tag">スペシャル</span>` : units.length > 1 ? `<span class="tag">${u.icon} ${u.title}　${k + 1}/${set.length}</span>` : ''}${counter()}</header>
-        <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper ${q.visual.type === 'text' ? 'textonly' : ''}"><div class="ask"><h2 class="${q.text.replace(/<[^>]+>/g, '').length > 54 ? 'long' : ''}">${q.text}</h2></div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
+        <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper ${q.visual.type === 'text' ? 'textonly' : ''}"><div class="ask"><h2 class="${q.text.replace(/<[^>]+>/g, '').length > 54 ? 'long' : ''}">${K(q.text)}</h2></div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
         ${opts ? `<div class="choices ${opts.some((c) => c.includes('fr"')) ? 'mid' : long > 12 ? 'two' : long > 6 ? 'wide' : long > 4 ? 'mid' : ''}">${opts.map((c, j) => `<button data-pick="${j}" ${V.names[c] ? `aria-label="${V.names[c]}"` : ''}>${c}</button>`).join('')}</div>` : ''}${input ? answerBox(input, u.dot) : ''}${luna(input ? 'すうじを いれて、「こたえる」を おしてね！' : opts ? 'どれかな？' : 'えを タッチしてね！')}</div>`);
       fit(); let misses = 0, solved = false, n = 0;
       on('#home', () => { Sound.sfx.tap(); home(); });
@@ -149,7 +150,7 @@
       pen($('.paper', app), (el) => { if (solved || el.dataset.n) return; el.dataset.n = ++n; Sound.sfx.count(n); }, () => { n = 0; $$('[data-n]', app).forEach((el) => delete el.dataset.n); });
       const wrong = async () => {
         misses++; Sound.sfx.oops(); await wait(350); if (run !== my || solved) return;
-        if (await line(misses % 2 ? 'oops1' : 'oops2', { mood: 'think' }) && run === my && !solved) $('.bubble', app).innerHTML = input && misses >= 3 ? 'うすい すうじが こたえだよ。おなじ すうじを いれて みよう。' : q.hint;
+        if (await line(misses % 2 ? 'oops1' : 'oops2', { mood: 'think' }) && run === my && !solved) $('.bubble', app).innerHTML = K(input && misses >= 3 ? 'うすい すうじが こたえだよ。おなじ すうじを いれて みよう。' : q.hint);
       };
       const correct = async (b) => {
         solved = true; b.classList.add('right'); app.classList.add('solved'); Sound.stop(); Sound.sfx.good();
