@@ -43,8 +43,8 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 .mapwrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(170px,23%) minmax(0,1fr);gap:20px}
 .map{position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;align-content:safe center;padding:12px 4px 36px}
 .lines{position:absolute;left:0;top:0;width:100%;pointer-events:none}.lines line{stroke:#ffffff55;stroke-width:4;stroke-dasharray:3 13;stroke-linecap:round}.lines .lit{stroke:var(--gold);stroke-dasharray:none}
-.planet{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;padding:4px 2px}.planet:nth-of-type(even){translate:0 24px}
-.orb{width:min(112px,15vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:min(56px,7.5vh);background:#fff8e8;border:7px solid #aab8f2;transition:transform .15s}.planet:nth-of-type(3n) .orb{background:#ffe2dc}.planet:nth-of-type(3n+1) .orb{background:#dff1ff}
+.planet{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;padding:4px 2px}.unit{display:flex;flex-direction:column;align-items:center;gap:4px}.unit:nth-of-type(even){translate:0 24px}
+.orb{width:min(112px,15vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:min(56px,7.5vh);background:#fff8e8;border:7px solid #aab8f2;transition:transform .15s}.unit:nth-of-type(3n) .orb{background:#ffe2dc}.unit:nth-of-type(3n+1) .orb{background:#dff1ff}
 .planet:active .orb{transform:scale(.92)}.planet.clear .orb{border-color:var(--gold);box-shadow:0 0 26px #ffc93c99}.planet.next .orb{border-color:var(--coral);animation:pulse 1.5s infinite}
 .planet b{font-size:18px;line-height:1.3}.stars{display:flex;align-items:center;gap:3px;font-size:22px}.stars i:not(.on) .star{fill:#0e1842aa;stroke:#aab8f2;stroke-width:1.5}
 
@@ -165,14 +165,28 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 @media (max-width:600px){#app.result{padding-top:calc(74px + var(--sat))}.voice{min-width:48px;min-height:48px;padding:0 8px}.voice span{display:none}}
 .counter{flex:none;white-space:nowrap}
 @media (max-width:600px){.quiz header{gap:8px}.quiz .steps{font-size:22px}.counter{padding:4px 12px 4px 10px;gap:5px}.counter small{font-size:14px}.quiz .tag{display:none}}
-@media (max-width:600px){.ask h2.long{font-size:17px}}
-/* 文章だけの問題: 大きな字でまんなかに */
-.textonly .stage{display:none}.textonly .ask{flex:1;align-items:center;min-height:0}.textonly .ask h2{font-size:min(38px,5.2cqw + 6px);line-height:1.7;max-width:24em;margin:auto}.textonly .ask h2.long{font-size:32px}
-@media (max-width:600px){.textonly .ask h2{font-size:22px}.textonly .ask h2.long{font-size:18px;line-height:1.6}}
-/* パスコード */
-.pin{width:min(760px,100%);text-align:center}.pin .dots{display:flex;gap:20px;justify-content:center}.pin .dots i{width:30px;height:30px;border-radius:50%;border:4px solid #8fa0d8}.pin .dots i.on{background:#3f5bd0;border-color:#3f5bd0}.pin .keys button{background:#e9eefc}.pin .keys [data-key=back]{font-size:16px}.links{display:flex;flex-wrap:wrap;gap:12px}.pin .links{justify-content:space-between}
+
+/* スペシャル問題と赤い星 */
+:root{--red:#ff4b55}
+.unit .sp{display:flex;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:0 12px;border-radius:28px;background:#5c1030;border:3px solid var(--red);color:#fff;font-size:15px;font-weight:700;white-space:nowrap}.unit .sp i{display:flex;font-size:20px}.unit .sp i .star{fill:#0006;stroke:#ffb3b8;stroke-width:1.6}.unit .sp i.on .star{fill:var(--red);stroke:#fff;stroke-width:1}.unit .sp span{margin-left:3px}.unit .sp:active{transform:translateY(3px)}
+.counter .red{display:flex;align-items:center;gap:6px;margin-left:6px}.counter .red .star,.fly-star.red .star{fill:var(--red)}#sky .won.red{background:var(--red)}
+.big.sp{background:var(--red);color:#fff;box-shadow:0 8px 0 #b3202c}.big.sp .star{fill:#fff}
+.special .steps .on .star{fill:var(--red)}.special .paper{box-shadow:0 0 0 6px var(--red)}.special .tag{background:var(--red);color:#fff}
+.result.special .won-row .star{fill:var(--red)}.result.special .won-row .off .star{fill:#d9dff2}.result .medal>.big{display:flex;margin:0 auto 14px}.result .medal>.pill{display:block;margin:0 auto 12px}
+@media (max-width:600px){.unit .sp{min-height:48px;padding:0 7px;font-size:12px}.unit .sp i{font-size:15px}.counter .red{margin-left:2px;gap:3px}.big.sp{font-size:18px;padding:0 16px}}
+
 /* 案内役えらび */
 .who{display:flex;gap:16px;justify-content:center}.who button{display:flex;flex-direction:column;align-items:center;gap:2px;width:128px;padding:8px 8px 10px;border-radius:24px;background:#ffffff22;border:4px solid transparent;color:#fff;font-size:20px}.who button .luna{width:84px;height:110px;animation:none}.who [aria-checked=true]{background:#fff;border-color:var(--gold);color:var(--ink)}.ask-who{font-size:20px;margin-bottom:10px}.hero h1{margin-bottom:18px}.hero .who{margin-bottom:24px}
 .panel .who{justify-content:flex-start}.panel .who button{background:#e9eefc;color:var(--ink)}.panel .who [aria-checked=true]{background:#fff6da;border-color:var(--gold)}
-@media (max-width:600px){.who button{width:104px;padding:6px;font-size:17px}.who button .luna{width:60px;height:80px}}
+/* パスコード */
+.pin{width:min(760px,100%);text-align:center}.pin .dots{display:flex;gap:20px;justify-content:center}.pin .dots i{width:30px;height:30px;border-radius:50%;border:4px solid #8fa0d8}.pin .dots i.on{background:#3f5bd0;border-color:#3f5bd0}.pin .keys button{background:#e9eefc}.pin .keys [data-key=back]{font-size:16px}.links{display:flex;flex-wrap:wrap;gap:12px}.pin .links{justify-content:space-between}
+/* スペシャルの並び（縦画面・スマホ） */
+.medal{max-width:100%}.btns{flex-wrap:wrap}
+@media (orientation:portrait){.map{row-gap:34px}}
+@media (max-width:600px){.unit .sp{flex-wrap:wrap;width:84px;gap:0 2px;padding:4px}.unit .sp span{width:100%;margin:0;font-size:11px;line-height:1.2}.big.sp{white-space:normal}.ask h2.long{font-size:17px}.who button{width:104px;padding:6px;font-size:17px}.who button .luna{width:60px;height:80px}}
 @media (max-width:600px){#app.title{padding-top:calc(74px + var(--sat))}.title>.luna{width:min(46vw,26vh)}.hero .big{min-height:80px}}
+.special .tag{border-radius:20px;padding:5px 14px;font-size:17px;font-weight:700}.medal>.big.sp{margin-top:18px}
+@media (max-width:600px){.home header{gap:8px}.home .counter{padding:4px 9px;font-size:21px}.home .parents{padding:0 10px;font-size:13px}.medal{padding:20px 16px}.medal h2{font-size:28px}.won-row{font-size:60px;margin:8px 0}.btns{margin-top:12px;gap:10px}.medal>.big{margin-bottom:8px}}
+/* 文章だけの問題: 大きな字でまんなかに */
+.textonly .stage{display:none}.textonly .ask{flex:1;align-items:center;min-height:0}.textonly .ask h2{font-size:min(38px,5.2cqw + 6px);line-height:1.7;max-width:24em;margin:auto}.textonly .ask h2.long{font-size:32px}
+@media (max-width:600px){.textonly .ask h2{font-size:22px}.textonly .ask h2.long{font-size:18px;line-height:1.6}}
