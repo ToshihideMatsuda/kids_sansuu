@@ -169,3 +169,5 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 /* 文章だけの問題: 大きな字でまんなかに */
 .textonly .stage{display:none}.textonly .ask{flex:1;align-items:center;min-height:0}.textonly .ask h2{font-size:min(38px,5.2cqw + 6px);line-height:1.7;max-width:24em;margin:auto}.textonly .ask h2.long{font-size:32px}
 @media (max-width:600px){.textonly .ask h2{font-size:22px}.textonly .ask h2.long{font-size:18px;line-height:1.6}}
+/* パスコード */
+.pin{width:min(760px,100%);text-align:center}.pin .dots{display:flex;gap:20px;justify-content:center}.pin .dots i{width:30px;height:30px;border-radius:50%;border:4px solid #8fa0d8}.pin .dots i.on{background:#3f5bd0;border-color:#3f5bd0}.pin .keys button{background:#e9eefc}.pin .keys [data-key=back]{font-size:16px}.links{display:flex;flex-wrap:wrap;gap:12px}.pin .links{justify-content:space-between}

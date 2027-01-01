@@ -217,21 +217,54 @@
   }
 
   /* ---- おうちの方へ ---- */
+  /* 保護者が決めた4けたのパスコード。子どもが設定を開かないための簡単な鍵で、記録とは別に保存する */
+  const PASS = 'sansuu-pass', hash = (t) => [...'sansuu' + t].reduce((h, c) => (h * 33 ^ c.charCodeAt(0)) >>> 0, 5381);
+  let pass = {}; try { pass = JSON.parse(localStorage.getItem(PASS) || '{}'); } catch {}
+  const savePass = (p) => { pass = p; try { localStorage.setItem(PASS, JSON.stringify(p)); } catch {} };
+  // 4けたを打つ画面。done(4けたの文字) が文字列を返したら、それを案内に出して打ちなおし
+  function pin(head, note, done, links = '') {
+    const my = screen('gate', `<div class="panel pin"><h2>${head}</h2><p class="note" aria-live="polite">${note}</p><div class="dots">${'<i></i>'.repeat(4)}</div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => `<button data-key="${n}">${n}</button>`).join('')}<button data-key="back">1文字<br>消す</button></div><div class="links"><button class="pill" id="back">もどる</button>${links}</div></div>`);
+    let v = ''; const draw = () => $$('.dots i', app).forEach((d, i) => d.classList.toggle('on', i < v.length));
+    on('#back', () => home());
+    on('[data-key]', async (_, b) => {
+      if (v.length === 4) return; Sound.sfx.tap(); v = b.dataset.key === 'back' ? v.slice(0, -1) : v + b.dataset.key; draw(); if (v.length < 4) return;
+      await wait(180); if (run !== my) return; const msg = done(v); if (run === my) { v = ''; draw(); if (msg) $('.note', app).textContent = msg; }
+    });
+  }
+  // 5回まちがえたら30秒待つ
+  const guard = (ok, msg, next) => (v) => {
+    const left = Math.ceil(((pass.until || 0) - Date.now()) / 1000); if (left > 0) return `あと ${left} 秒待ってから入力してください。`;
+    if (ok(v)) { savePass({ h: pass.h }); next(); return ''; }
+    const n = (pass.n || 0) + 1, stop = n >= 5; savePass({ h: pass.h, n: stop ? 0 : n, until: stop ? Date.now() + 30000 : 0 });
+    return stop ? '5回まちがえました。30秒待ってから入力してください。' : msg;
+  };
   function gate() {
-    const a = 3 + Math.floor(Math.random() * 6), b = 6 + Math.floor(Math.random() * 4), v = a * b;
-    const opts = [v, v + a, v - b, v + 1].sort(() => Math.random() - .5);
-    screen('gate', `<div class="panel"><h2>保護者の方の確認</h2><p>${a} × ${b} の答えを選んでください。</p><div class="choices">${opts.map((o) => `<button data-v="${o}">${o}</button>`).join('')}</div><button class="pill" id="back">もどる</button></div>`);
-    on('#back', () => home()); on('[data-v]', (_, x) => (+x.dataset.v === v ? parents() : home()));
+    if (!pass.h) return adult(() => setPass(true));
+    pin('保護者の方へ', 'パスコードを入力してください。', guard((v) => hash(v) === pass.h, 'パスコードがちがいます。', parents), '<button class="pill" id="forgot">パスコードを忘れた</button>');
+    on('#forgot', () => adult(() => setPass(false)));
+  }
+  function adult(next) { // パスコードが無い・忘れたときの確認。答えはかならず4けた
+    const a = 32 + Math.floor(Math.random() * 67), b = 32 + Math.floor(Math.random() * 67);
+    pin('保護者の方の確認', `${a} × ${b} の答えを入力してください。（電卓を使ってもかまいません）`, guard((v) => +v === a * b, '答えがちがいます。', next));
+  }
+  function setPass(later) {
+    const first = (note) => {
+      pin('パスコードを決める', note, (v) => { pin('パスコードを決める', '確認のため、もう一度入力してください。', (w) => { if (w !== v) { first('2回の入力がちがいました。もう一度、4けたの数字を決めてください。'); return ''; } savePass({ h: hash(v) }); parents(); return ''; }); return ''; }, later ? '<button class="pill" id="later">あとで決める</button>' : '');
+      on('#later', () => parents());
+    };
+    first('保護者の方だけが知っている、4けたの数字を決めてください。');
   }
   function parents() {
     const table = (g) => `<details ${g === '1' ? 'open' : ''}><summary><b>${g}年生（星 ${stars(g)} 個）</b></summary><div class="scroll"><table><thead><tr><th>単元</th><th>指導要領の内容</th><th>正解した数</th><th>1回で正解</th></tr></thead><tbody>${S.grades[g].map((u) => { const r = rec(u); return `<tr><th>${u.icon} ${u.title}</th><td>${u.area}<br><small>${u.mext}</small></td><td>${r.ok}</td><td>${r.ok ? Math.round(r.first / r.ok * 100) + '%' : '−'}</td></tr>`; }).join('')}</tbody></table></div></details>`;
     const sw = (k, name) => `<button class="switch" role="switch" aria-checked="${Sound[k + 'On']}" data-k="${k}"><span></span>${name}</button>`;
     screen('parents-page', `<div class="panel"><div class="top"><h2>おうちの方へ</h2><button class="pill" id="back">もどる</button></div>
       <div class="sw">${sw('music', '音楽')}${sw('voice', '音声ガイド')}</div>
+      <h3>パスコード</h3><div class="links"><button class="pill" id="setpass">${pass.h ? 'パスコードを変える' : 'パスコードを決める'}</button>${pass.h ? '<button class="pill" id="nopass">パスコードをやめる</button>' : ''}</div>
       <h3>学習状況</h3>${Object.keys(S.grades).map(table).join('')}
       <p>単元は「小学校学習指導要領（平成29年告示）解説 算数編」（文部科学省）をもとに構成した独自教材です。問題は毎回自動で作られます。文部科学省の認定・監修を受けたものではありません。</p>
       <p>記録はこの端末のブラウザの中だけに保存されます。</p><button class="pill danger" id="reset">記録をすべて消す</button></div>`);
     on('#back', () => home());
+    on('#setpass', () => setPass(false)); on('#nopass', () => { savePass({}); parents(); });
     on('.switch', (_, b) => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', v); Sound.set(b.dataset.k, v); $('.voice', app).setAttribute('aria-checked', Sound.voiceOn); });
     on('#reset', (_, b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '本当に消しますか？ もう一度押すと消えます'; return; } P = blank(); save(); parents(); });
   }
