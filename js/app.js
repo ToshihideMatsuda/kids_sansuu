@@ -61,9 +61,11 @@
     $('#sky').innerHTML = Array.from({ length: 46 }, (_, i) => dot(i + 900, 'dust', 2 + Math.round(rnd(i, 4) * 2))).join('') + Array.from({ length: Math.min(stars(), 200) }, (_, i) => dot(i + 1, 'won', 13 + Math.round(rnd(i, 5) * 12))).join('') + Array.from({ length: Math.min(reds(), 100) }, (_, i) => dot(i + 401, 'won kira', 17 + Math.round(rnd(i, 6) * 12))).join('');
   }
 
+  const VERSION = 'v' + $('meta[name=version]').content; // 番号は index.html に書く
+
   /* ---- タイトル ---- */
   function title() {
-    screen('title', `<div class="hero"><h1><span>${Luna.names[Luna.who]}の</span>ほしの さんすう</h1><p class="ask-who">だれと いっしょに あそぶ？</p>${whoButtons()}<button class="big go" id="start">${ICON.play}はじめる</button><small>おとが でます</small></div>${Luna.svg()}`);
+    screen('title', `<div class="hero"><h1><span>${Luna.names[Luna.who]}の</span>ほしの さんすう</h1><p class="ask-who">だれと いっしょに あそぶ？</p>${whoButtons()}<button class="big go" id="start">${ICON.play}はじめる</button><small>おとが でます</small></div>${Luna.svg()}<small class="ver">${VERSION}</small>`);
     on('[data-who]', (_, b) => { Sound.sfx.tap(); setWho(b.dataset.who); title(); });
     on('#start', () => { Sound.sfx.star(); home(true); });
   }
@@ -338,7 +340,7 @@
       <h3>学習状況</h3>${Object.keys(S.grades).map(table).join('')}
       <p>「スペシャル」は、単元の理解を確かめる少し難しい3種類の問題のうち、まちがい1回以内で解けた種類の数です。単元の5問のあとに続けて出ます。スペシャルの全部の数は、いま挑戦できる単元の分だけです。星は1つの単元に5つと3つまでで、同じ単元を何度解いても増えません。「正解した数」は、練習した分も数えます。</p>
       <p>単元は「小学校学習指導要領（平成29年告示）解説 算数編」（文部科学省）をもとに構成した独自教材です。問題は毎回自動で作られます。文部科学省の認定・監修を受けたものではありません。</p>
-      <p>記録はこの端末のブラウザの中だけに保存されます。</p><button class="pill danger" id="reset">記録をすべて消す</button></div>`);
+      <p>記録はこの端末のブラウザの中だけに保存されます。</p><p>バージョン ${VERSION}</p><button class="pill danger" id="reset">記録をすべて消す</button></div>`);
     on('#back', () => home());
     on('[data-who]', (_, b) => { Sound.sfx.tap(); setWho(b.dataset.who); $$('[data-who]', app).forEach((x) => x.setAttribute('aria-checked', x === b)); });
     on('#setpass', () => setPass(false)); on('#nopass', () => { savePass({}); parents(); });

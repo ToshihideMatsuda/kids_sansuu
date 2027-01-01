@@ -212,5 +212,7 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 /* ふりがな。1語の途中では折り返さない */
 .w{white-space:nowrap}ruby{ruby-align:center}rt{font-size:.48em;font-weight:500;line-height:1.1;letter-spacing:0;-webkit-user-select:none;user-select:none}
 .ask h2:has(ruby){line-height:1.55}.textonly .ask h2:has(ruby){line-height:2}.bubble:has(ruby){line-height:1.9}
+/* バージョン番号（タイトル画面の左下） */
+.ver{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));color:#fff;opacity:.7;font-size:14px}
 /* iPad 縦のタイトル: 絵を小さくして、上が欠けないようにする */
 @media (orientation:portrait) and (min-width:601px){.title>.luna{width:min(46vw,34vh)}}
