@@ -57,11 +57,10 @@
   /* ---- 星の地図 ---- */
   function home(first) {
     const units = S.grades[grade];
-    const next = units?.find((u) => !isClear(u));
-    const my = screen('home', `<header><div class="grades" role="tablist">${S.curriculum.map((c) => `<button role="tab" aria-selected="${c.grade === grade}" data-grade="${c.grade}"><span>${c.icon}</span>${c.grade}ねん${S.grades[c.grade] ? `<em>${ICON.star}${stars(c.grade)}</em>` : ''}</button>`).join('')}</div>${counter()}<button class="parents">おうちの方へ</button></header>
-      <div class="mapwrap">${luna(first ? S.lines.hello.text : S.lines.choose.text, units ? '<button class="pill mix">🌈 おまかせ</button>' : '')}
-      ${units ? `<div class="map"><svg class="lines" aria-hidden="true"></svg>${units.map((u) => `<button class="planet ${isClear(u) ? 'clear' : ''} ${u === next ? 'next' : ''}" data-unit="${u.id}"><span class="orb">${u.icon}</span><b>${u.title}</b><span class="stars" aria-label="${got(u)}こ クリア">${Array.from({ length: SET }, (_, i) => `<i class="${i < got(u) ? 'on' : ''}">${ICON.star}</i>`).join('')}</span></button>`).join('')}</div>`
-        : `<div class="soon"><span>${S.curriculum[grade - 1].icon}</span><h2>じゅんびちゅう</h2><p>${Object.values(S.curriculum[grade - 1].areas).flat().join('　/　')}</p></div>`}</div>`);
+    const next = units.find((u) => !isClear(u));
+    const my = screen('home', `<header><div class="grades" role="tablist">${S.curriculum.filter((c) => S.grades[c.grade]).map((c) => `<button role="tab" aria-selected="${c.grade === grade}" data-grade="${c.grade}"><span>${c.icon}</span>${c.grade}ねん<em>${ICON.star}${stars(c.grade)}</em></button>`).join('')}</div>${counter()}<button class="parents">おうちの方へ</button></header>
+      <div class="mapwrap">${luna(first ? S.lines.hello.text : S.lines.choose.text, '<button class="pill mix">🌈 おまかせ</button>')}
+      <div class="map"><svg class="lines" aria-hidden="true"></svg>${units.map((u) => `<button class="planet ${isClear(u) ? 'clear' : ''} ${u === next ? 'next' : ''}" data-unit="${u.id}"><span class="orb">${u.icon}</span><b>${u.title}</b><span class="stars" aria-label="${got(u)}こ クリア">${Array.from({ length: SET }, (_, i) => `<i class="${i < got(u) ? 'on' : ''}">${ICON.star}</i>`).join('')}</span></button>`).join('')}</div></div>`);
     Sound.bgm('home');
     on('[data-grade]', (_, b) => { Sound.sfx.tap(); grade = +b.dataset.grade; home(); });
     on('[data-unit]', (_, b) => { Sound.sfx.tap(); begin(units.find((u) => u.id === b.dataset.unit)); });
@@ -69,7 +68,6 @@
     on('.parents', gate);
     drawLines();
     (async () => {
-      if (!units) return line('soon', { mood: 'think' });
       if (first && !(await line('hello', { mood: 'happy' }))) return;
       if (run === my) line('choose', { mood: '' });
     })();
@@ -232,7 +230,6 @@
       <div class="sw">${sw('music', '音楽')}${sw('voice', '音声ガイド')}</div>
       <h3>学習状況</h3>${Object.keys(S.grades).map(table).join('')}
       <p>単元は「小学校学習指導要領（平成29年告示）解説 算数編」（文部科学省）をもとに構成した独自教材です。問題は毎回自動で作られます。文部科学省の認定・監修を受けたものではありません。</p>
-      <h3>4〜6年生の予定（準備中）</h3>${S.curriculum.slice(3).map((c) => `<details><summary>${c.icon} ${c.grade}年生</summary><ul>${Object.entries(c.areas).map(([k, v]) => `<li><b>${k}</b>: ${v.join('、')}</li>`).join('')}</ul></details>`).join('')}
       <p>記録はこの端末のブラウザの中だけに保存されます。</p><button class="pill danger" id="reset">記録をすべて消す</button></div>`);
     on('#back', () => home());
     on('.switch', (_, b) => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', v); Sound.set(b.dataset.k, v); $('.voice', app).setAttribute('aria-checked', Sound.voiceOn); });
