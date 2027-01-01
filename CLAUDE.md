@@ -9,6 +9,7 @@
 node tools/serve.js 8080      # 開発サーバー。iPad の Safari は音声に Range 対応が必要なので python の http.server は使わない
 node tools/check-data.js 500  # 各型で500問ずつ作り、式から答えを検算する。問題データか js/gen.js を変えたら必ず実行
 node --check js/app.js        # 構文の確認（変えたファイルごとに）
+tools/mac.sh status           # 手元の Mac でしかできない作業の残りを見る
 ```
 
 画面の自動テストはリポジトリに無い。見た目を変えたら、ブラウザで 1180x820（iPad 横）、820x1180（iPad 縦）、390x760（スマホ）を確認する。
@@ -48,6 +49,14 @@ node --check js/app.js        # 構文の確認（変えたファイルごとに
 - 学習の記録は `localStorage` の `sansuu-progress` にある（正解した数は `units[id].ok`、スペシャルで解けた型は `units[id].sp`。星の数はここから計算する）。案内役は `sansuu-who`、パスコードは `sansuu-pass` に分けてある。形を変えるときは、前の記録を引きつぐ処理を入れる。
 - `V.render` の絵は、入りきらないと `js/app.js` の `fit()` が縮める。型を足したら、絵が一番多くなる場合と、右下のけしゴム（かいたときだけ出る）が絵や字に重ならないことを確認する。
 
+## 手元の Mac でする作業
+
+- **Mac でしかできない作業は、必ず `tools/mac.sh` にまとめ、Mac の Claude Code が自分で実行する。** 利用者にコマンドを打たせない。手順を返答に書くだけで終わらせない。
+- クラウドの Claude Code は、タグの送信のようにその場でできない作業が出たら、`tools/mac.sh` に関数を足して（今の関数で足りればそのまま）コミットし、Mac の Claude Code に伝える一文を返答に書く。
+- Mac の Claude Code は、このリポジトリで作業を始めるとき `tools/mac.sh status` を実行する。足りないタグがあれば `tools/mac.sh tags` で送る。
+- `tools/mac.sh publish` は公開サイトを変えるので、利用者が公開を頼んだときだけ実行する。取り込み待ちがあれば、そのことを伝える。
+- 途中で止まったら、表示された理由を直してからもう一度実行する。点検を飛ばしたり、`--force` で押し切ったりしない。
+
 ## Git と個人情報
 
 - コミットは機能ごとに分ける。1つのコミットだけでもアプリが動く状態にする。
@@ -55,7 +64,7 @@ node --check js/app.js        # 構文の確認（変えたファイルごとに
   1. `index.html` の `<meta name="version">` を上げる（番号はここだけに書く）。直しだけなら3つ目、機能を足したら2つ目、記録が引きつげないほどの変更なら1つ目の数字。
   2. 何個かに分けてコミットするときは、最後のコミットで1回だけ上げる。
   3. そのコミットに同じ番号のタグを付ける: `git tag -a v1.2.3 -m "変更の要約"`
-  4. push を頼まれたら、タグも送る: `git push origin master --follow-tags`
+  4. push を頼まれたら、タグも送る: `git push origin master --follow-tags`（クラウドからは送れないので、Mac で `tools/mac.sh` を使う）
   - 文書や `ios/` だけの変更では上げない。iOS アプリの番号は別に数える。
 - コミットや push は、頼まれたときだけ行う。公開リポジトリで、`master` への push はそのまま GitHub Pages のサイトに反映される。
 - メールアドレス、API キー、端末内のパスをファイルに書かない。

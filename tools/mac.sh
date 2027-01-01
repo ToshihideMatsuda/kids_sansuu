@@ -1,0 +1,106 @@
+#!/bin/bash
+# 手元の Mac でしかできない作業をまとめたもの。Mac の Claude Code が実行する（利用者に手で打たせない）。
+#   tools/mac.sh status             今の状態と、残っている作業を見る（何も変えない）
+#   tools/mac.sh tags    [ブランチ]  足りないバージョンのタグを作って GitHub へ送る
+#   tools/mac.sh publish [ブランチ]  点検してから master に取り込み、タグと一緒に送る（公開サイトが変わる）
+# ブランチを省くと、master にまだ入っていない origin/claude/* のうち一番新しいものを使う。
+# 新しい作業ができたら、ここに関数を足して一番下の case に並べる。macOS の bash 3.2 で動く書き方にする。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+say() { printf '%s\n' "$*"; }
+die() { printf '中止: %s\n' "$*" >&2; exit 1; }
+
+version_at() { git show "$1:index.html" 2>/dev/null | sed -n 's/.*<meta name="version" content="\([^"]*\)".*/\1/p'; }
+# 取り込み待ちのブランチ（新しい順）
+waiting() { git for-each-ref --sort=-committerdate --no-merged=origin/master --format='%(refname:short)' 'refs/remotes/origin/claude/*'; }
+# 使うブランチを決める。取り込み待ちが無ければ origin/master
+target() {
+  local b="${1:-}"
+  if [ -n "$b" ]; then b="origin/${b#origin/}"; git rev-parse -q --verify "$b^{commit}" >/dev/null || die "$b が見つからない"; say "$b"; return; fi
+  b="$(waiting | sed -n 1p)"; say "${b:-origin/master}"
+}
+# バージョンと、その番号に上げたコミットの一覧（古い順）
+versions() {
+  local prev="" v h
+  for h in $(git log --reverse --format=%H "$1" -- index.html); do
+    v="$(version_at "$h")"; if [ -n "$v" ] && [ "$v" != "$prev" ]; then say "$v $h"; prev="$v"; fi
+  done
+}
+# 送り先にあるタグが指すコミット（無ければ空）
+remote_tag() { git ls-remote --tags origin "refs/tags/$1" "refs/tags/$1^{}" | sort -k2 | tail -1 | cut -f1; }
+
+need_clean() { [ -z "$(git status --porcelain)" ] || { git status --short; die 'コミットしていない変更がある。先に片付ける'; }; }
+need_noreply() { case "$(git config user.email || true)" in *@users.noreply.github.com) ;; *) die 'git config user.email を GitHub の noreply アドレスにする' ;; esac; }
+
+make_tags() { # 足りないタグを手元に作る。同じ番号が別のコミットを指していたら止める（上書きしない）
+  need_noreply
+  local v h now
+  while read -r v h; do
+    [ -n "$v" ] || continue
+    now="$(git rev-parse -q --verify "refs/tags/v$v^{commit}" || true)"
+    if [ -z "$now" ]; then git tag -a "v$v" -m "$(git log -1 --format=%s "$h")" "$h"; say "タグを作った: v$v"
+    elif [ "$now" != "$h" ]; then die "v$v が別のコミット $now を指している（正しくは $h）"; fi
+  done <<EOF
+$(versions "$1")
+EOF
+}
+
+send_tags() {
+  local v h there
+  while read -r v h; do
+    [ -n "$v" ] || continue
+    there="$(remote_tag "v$v")"
+    if [ -z "$there" ]; then git push origin "refs/tags/v$v" </dev/null; say "タグを送った: v$v"
+    elif [ "$there" != "$h" ]; then die "GitHub の v$v が別のコミット $there を指している（正しくは $h）"; fi
+  done <<EOF
+$(versions "$1")
+EOF
+}
+
+check() { # 取り込む中身を、別の場所に取り出して点検する（今の作業フォルダは変えない）
+  command -v node >/dev/null || die 'node が無い'
+  local dir f pids="" p ok=1 n
+  dir="$(mktemp -d)"; git archive "$1" js tools index.html | tar -x -C "$dir"
+  for f in "$dir"/js/*.js "$dir"/js/data/*.js "$dir"/tools/*.js; do node --check "$f" || ok=0; done
+  for n in 1 2 3; do node "$dir/tools/check-data.js" 170 > "$dir/log$n" 2>&1 & pids="$pids $!"; done # 合わせて1つの型に約500問
+  for p in $pids; do wait "$p" || ok=0; done
+  for n in 1 2 3; do grep -q '問を作って点検: 問題なし' "$dir/log$n" || { sed -n '/問を作って点検/,$p' "$dir/log$n"; tail -3 "$dir/log$n" | cut -c1-300; ok=0; }; done
+  rm -rf "$dir"
+  [ "$ok" = 1 ] || die '点検で問題が見つかった。master は変えていない'
+  say '点検: 問題なし'
+}
+
+do_status() {
+  local b t v h miss=""
+  git fetch -q origin; t="$(target "${1:-}")"
+  say "今のブランチ: $(git rev-parse --abbrev-ref HEAD)"
+  say "コミットしていない変更: $(git status --porcelain | wc -l | tr -d ' ') 件"
+  say "公開中（origin/master）: v$(version_at origin/master)"
+  say '取り込み待ちのブランチ:'; waiting | while read -r b; do say "  $b  v$(version_at "$b")  $(git rev-list --count "origin/master..$b") コミット"; done
+  while read -r v h; do [ -z "$v" ] || [ -n "$(remote_tag "v$v")" ] || miss="$miss v$v"; done <<EOF
+$(versions "$t")
+EOF
+  say "GitHub に無いタグ:${miss:- なし}"
+}
+
+do_tags() { local t; git fetch -q origin; t="$(target "${1:-}")"; say "対象: $t"; make_tags "$t"; send_tags "$t"; say 'タグ: 完了'; }
+
+do_publish() {
+  local t; need_clean; need_noreply; git fetch -q origin; t="$(target "${1:-}")"
+  [ "$t" != origin/master ] || die '取り込み待ちのブランチは無い'
+  git merge-base --is-ancestor origin/master "$t" || die "$t は今の master より前から分かれている。先に master を $t に取り込む"
+  git merge-base --is-ancestor master "$t" || die "手元の master に、$t に無いコミットがある。先に確かめる"
+  say "対象: ${t} （v$(version_at origin/master) → v$(version_at "$t")）"; git log --oneline "origin/master..$t"
+  check "$t"
+  make_tags "$t"; git checkout -q master; git merge -q --ff-only "$t"
+  git push origin master; send_tags "$t"
+  say "公開: v$(version_at master) を送った。数分で https://toshihidematsuda.github.io/kids_sansuu/ に反映される"
+}
+
+case "${1:-status}" in
+  status) do_status "${2:-}" ;;
+  tags) do_tags "${2:-}" ;;
+  publish) do_publish "${2:-}" ;;
+  *) sed -n '2,7p' "$0"; exit 2 ;;
+esac
