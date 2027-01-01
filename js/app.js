@@ -6,6 +6,7 @@
     home: '<svg viewBox="0 0 24 24"><path d="M12 3 2.5 11.5h3V20h5v-5.5h3V20h5v-8.5h3z"/></svg>',
     play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
     voice: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="wave" d="M15 8.5a4.5 4.5 0 0 1 0 7M17.5 5.5a8.5 8.5 0 0 1 0 13"/><path class="cut" d="m15.5 9 6 6m0-6-6 6"/></svg>',
+    rub: '<svg viewBox="0 0 24 24"><path d="M14.6 3.6a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L11.800 18H7.200l-3.600-3.600a2 2 0 0 1 0-2.800z" fill="#ff9db0"/><path d="m9 9.200 5.800 5.800-3 3H7.200l-3.600-3.600a2 2 0 0 1 0-2.800z" fill="#fff" stroke="#8fa0d8" stroke-width="1.200"/><path d="M4 21h16" stroke="#8fa0d8" stroke-width="1.800" stroke-linecap="round"/></svg>',
     star: '<svg class="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.2 4.9 1.3 7L12 17.9 5.9 21.3l1.3-7L2 9.4l7-.9z"/></svg>',
   };
 
@@ -144,19 +145,14 @@
         ${opts ? `<div class="choices ${opts.some((c) => c.includes('fr"')) ? 'mid' : long > 12 ? 'two' : long > 6 ? 'wide' : long > 4 ? 'mid' : ''}">${opts.map((c, j) => `<button data-pick="${j}" ${V.names[c] ? `aria-label="${V.names[c]}"` : ''}>${c}</button>`).join('')}</div>` : ''}${input ? answerBox(input, u.dot) : ''}${luna(input ? 'すうじを いれて、「こたえる」を おしてね！' : opts ? 'どれかな？' : 'えを タッチしてね！')}</div>`);
       fit(); let misses = 0, solved = false, n = 0;
       on('#home', () => { Sound.sfx.tap(); home(); });
-      // 絵をタップして数える
-      $$('.stage [data-count]', app).forEach((el) => { if (!el.closest('[data-pick]')) el.addEventListener('click', () => {
-        if (solved || el.dataset.n) return; el.dataset.n = ++n; Sound.sfx.count(n);
-        const st = $('.stage', app), a = st.getBoundingClientRect(), r = el.getBoundingClientRect(), b = document.createElement('b');
-        b.className = 'badge'; b.textContent = n; b.style.left = r.left - a.left + r.width / 2 + 'px'; b.style.top = r.top - a.top + Math.min(r.height / 2, 40) + 'px'; st.append(b);
-      }); });
+      // 紙の上は、いつでもペン。絵に初めて印を付けたときは、数える音も鳴らす
+      pen($('.paper', app), (el) => { if (solved || el.dataset.n) return; el.dataset.n = ++n; Sound.sfx.count(n); }, () => { n = 0; $$('[data-n]', app).forEach((el) => delete el.dataset.n); });
       const wrong = async () => {
         misses++; Sound.sfx.oops(); await wait(350); if (run !== my || solved) return;
         if (await line(misses % 2 ? 'oops1' : 'oops2', { mood: 'think' }) && run === my && !solved) $('.bubble', app).innerHTML = input && misses >= 3 ? 'うすい すうじが こたえだよ。おなじ すうじを いれて みよう。' : q.hint;
       };
       const correct = async (b) => {
         solved = true; b.classList.add('right'); app.classList.add('solved'); Sound.stop(); Sound.sfx.good();
-        $$('.badge', app).forEach((x) => x.remove());
         reveal(q);
         const r = (P.units[u.id] ||= { ok: 0, first: 0 }), pass = !sp || misses < 2, had = sp ? spDone(u)[q.t] : isClear(u), star = pass && !had; // スペシャルの星は、まちがいが1回までのとき
         if (star) { won[sp ? 1 : 0]++; $$('.steps i', app)[slot]?.classList.add('on'); }
@@ -183,6 +179,43 @@
         box.classList.remove('miss'); void box.offsetWidth; box.classList.add('miss'); wrong(); return misses >= 3; // 3回まちがえたら、うすく答えを見せる
       });
     }
+  }
+  /* 問題の紙に、指で印や線をかくペン。タップで点、なぞると線。けしゴムで全部消える。
+     答えになる絵（data-pick）は、タップなら答え、なぞったときだけ線にする */
+  function pen(paper, count, clear) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), rub = document.createElement('button'), lines = [];
+    c.className = 'ink'; rub.className = 'rub'; rub.hidden = true; rub.setAttribute('aria-label', 'かいた ものを ぜんぶ けす'); rub.innerHTML = `${ICON.rub}<b>けす</b>`; paper.append(c, rub);
+    const draw = () => {
+      const w = paper.clientWidth, h = paper.clientHeight, d = Math.min(devicePixelRatio || 1, 2); rub.hidden = !lines.length;
+      if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+      x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); x.lineCap = x.lineJoin = 'round';
+      for (const [color, line, dot] of [['#fff', 7, 8], ['#2f5bea', 3.5, 6]]) { // 白いふちを付けて、どんな絵の上でも見えるようにする
+        x.strokeStyle = x.fillStyle = color; x.lineWidth = line;
+        for (const l of lines) {
+          const p = l.map(([a, b]) => [a * w, b * h]); x.beginPath();
+          if (p.length < 2) { x.arc(p[0][0], p[0][1], dot, 0, 7); x.fill(); continue; }
+          x.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) x.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+          x.lineTo(...p[p.length - 1]); x.stroke();
+        }
+      }
+    };
+    let wait = 0, dragged = false; const later = () => { wait ||= requestAnimationFrame(() => { wait = 0; draw(); }); };
+    const at = (e) => { const r = paper.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+    paper.addEventListener('pointerdown', (e) => {
+      if (e.button || e.target.closest('.rub')) return;
+      const id = e.pointerId, start = at(e), x0 = e.clientX, y0 = e.clientY; let line = null, far = false; dragged = false;
+      const begin = () => { line = [start]; lines.push(line); later(); };
+      if (!e.target.closest('[data-pick]')) { begin(); const el = e.target.closest('[data-count]'); if (el) count(el); }
+      const move = (m) => {
+        if (m.pointerId !== id) return; if (!far && Math.hypot(m.clientX - x0, m.clientY - y0) < 10) return; // 指の小さなぶれは点のまま
+        far = dragged = true; if (!line) begin(); line.push(at(m)); later();
+      };
+      const end = (m) => { if (m.pointerId !== id) return; for (const [k, f] of [['pointermove', move], ['pointerup', end], ['pointercancel', end]]) removeEventListener(k, f); };
+      addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    });
+    paper.addEventListener('click', (e) => { if (dragged && !e.target.closest('.rub')) { e.stopPropagation(); e.preventDefault(); } }, true); // なぞったあとを答えにしない
+    rub.addEventListener('click', () => { Sound.sfx.tap(); lines.length = 0; clear(); draw(); });
+    new ResizeObserver(draw).observe(paper);
   }
   /* 数字を打ちこむ欄と、その下の1列の数字ボタン */
   const answerBox = (b, dot) => { let i = 0; return `<div class="answer ${b.fr ? 'frac' : ''}"><div class="entry"><div class="fields">${b.parts.map((p) => (p.n ? `<button class="field" style="--w:${Math.max(2, p.n.length)}" data-f="${i++}" aria-label="すうじを いれる わく"></button>` : `<span>${p.t}</span>`)).join('')}</div><button class="big go" id="submit" disabled>こたえる</button></div>

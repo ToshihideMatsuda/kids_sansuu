@@ -69,7 +69,6 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 .choices .miss,.pick.miss{opacity:.32;animation:shake .4s}.choices .right{background:var(--gold);box-shadow:0 8px 0 #d9952a;animation:bump .5s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .solved .pick.right{outline:8px solid var(--gold);outline-offset:2px;animation:bump .5s}
 .onward{position:absolute;right:0;bottom:0;z-index:5;animation:arrive .35s}@keyframes arrive{from{transform:scale(.3);opacity:0}}
-.badge{position:absolute;translate:-50% -50%;width:42px;height:42px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:24px;border:3px solid #fff;pointer-events:none;animation:arrive .2s}
 
 /* え */
 .obj{display:inline-block;font-size:var(--o,min(13cqw,92px));line-height:1.15;position:relative}.pop{animation:pop .4s var(--d,0ms) cubic-bezier(.3,1.8,.5,1) backwards}@keyframes pop{from{transform:scale(0)}}
@@ -206,3 +205,7 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 @media (max-width:1100px) and (min-width:901px){.home header{gap:8px}.home .counter{font-size:22px;padding:4px 10px;gap:7px}.home .counter small{display:none}.home .parents{padding:0 12px;font-size:14px}}
 @media (max-width:900px){.special .tag{display:none}}
 @media (max-width:600px){.home .counter{font-size:18px;padding:4px 10px;gap:0 6px}.quiz .counter small{display:none}.quiz .counter{padding:4px 8px;grid-template-columns:auto}}
+/* 問題の紙にかくペンと、けしゴム */
+.quiz .paper{position:relative;touch-action:none}.ink{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:3}
+.rub{position:absolute;right:10px;bottom:10px;z-index:4;width:64px;height:64px;border-radius:20px;background:#e9eefcee;box-shadow:0 4px 0 #b9c6ee;display:grid;place-items:center;align-content:center;font-size:13px;line-height:1.1;color:var(--ink)}.rub svg{width:32px;height:32px}.rub[hidden]{display:none}.rub:active{transform:translateY(3px)}
+@media (max-width:600px){.rub{width:46px;height:46px;right:4px;bottom:4px;border-radius:16px;font-size:10px}.rub svg{width:23px;height:23px}.stage:has(.barg){padding-bottom:40px}.quiz .formula{padding-inline:46px}}
