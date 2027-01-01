@@ -59,7 +59,7 @@ const SORA = `<svg class="luna sora" viewBox="0 0 240 330" role="img" aria-label
     <g class="arm right"><path d="M150 196 C174 208 182 226 184 242" stroke="#4ccb9f" stroke-width="19" fill="none" stroke-linecap="round"/><circle cx="185" cy="246" r="9.5" fill="#ffe0cc"/>
       <g class="wand"><path d="M185 246 L204 206" stroke="#c98b4a" stroke-width="5" stroke-linecap="round"/><path d="m207 178 6.2 13 14.2 2-10.4 9.8 2.6 14.2-12.6-6.9-12.6 6.9 2.6-14.2-10.4-9.8 14.2-2z" fill="#ffc93c"/></g></g></svg>`;
 globalThis.Luna = {
-  who: 'luna', // 'luna' | 'sora'
+  who: 'sora', // 'luna' | 'sora'。はじめはソラ
   names: { luna: 'ルナ', sora: 'ソラ' },
   svg: (who = Luna.who) => (who === 'sora' ? SORA : LUNA),
   mood(el, m) { el.classList.remove('happy', 'think'); if (m) el.classList.add(m); },

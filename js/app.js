@@ -37,7 +37,7 @@
   const words = (k) => (k === 'hello' && Luna.who === 'sora' ? S.lines.hello.text.replace('わたしは ルナ', 'ぼくは ソラ') : S.lines[k].text);
   const line = (k, opt) => speak(k === 'hello' && Luna.who === 'sora' ? '' : 'sys-' + k, words(k), opt);
   const setWho = (w) => { Luna.who = w; try { localStorage.setItem('sansuu-who', w); } catch {} };
-  try { if (localStorage.getItem('sansuu-who') === 'sora') Luna.who = 'sora'; } catch {}
+  try { const w = localStorage.getItem('sansuu-who'); if (Luna.names[w]) Luna.who = w; } catch {} // 選んだ案内役は端末に残る
   const whoButtons = () => `<div class="who" role="radiogroup" aria-label="だれと いっしょに あそぶ？">${Object.entries(Luna.names).map(([w, n]) => `<button role="radio" aria-checked="${w === Luna.who}" data-who="${w}">${Luna.svg(w)}<b>${n}</b></button>`).join('')}</div>`;
   const counter = (sp) => `<div class="counter" aria-label="${grade}ねんせいの ほし"><small>${grade}ねん</small>${ICON.star}<b>${stars()}</b>${reds() || sp ? `<span class="red">${ICON.star}<b>${reds()}</b></span>` : ''}</div>`;
   function screen(name, html) { run++; Sound.stop(); fx.replaceChildren(); app.className = name; app.innerHTML = html; app.scrollTop = 0; voiceButton(); paintSky(); return run; }
