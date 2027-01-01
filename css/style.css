@@ -171,3 +171,8 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 @media (max-width:600px){.textonly .ask h2{font-size:22px}.textonly .ask h2.long{font-size:18px;line-height:1.6}}
 /* パスコード */
 .pin{width:min(760px,100%);text-align:center}.pin .dots{display:flex;gap:20px;justify-content:center}.pin .dots i{width:30px;height:30px;border-radius:50%;border:4px solid #8fa0d8}.pin .dots i.on{background:#3f5bd0;border-color:#3f5bd0}.pin .keys button{background:#e9eefc}.pin .keys [data-key=back]{font-size:16px}.links{display:flex;flex-wrap:wrap;gap:12px}.pin .links{justify-content:space-between}
+/* 案内役えらび */
+.who{display:flex;gap:16px;justify-content:center}.who button{display:flex;flex-direction:column;align-items:center;gap:2px;width:128px;padding:8px 8px 10px;border-radius:24px;background:#ffffff22;border:4px solid transparent;color:#fff;font-size:20px}.who button .luna{width:84px;height:110px;animation:none}.who [aria-checked=true]{background:#fff;border-color:var(--gold);color:var(--ink)}.ask-who{font-size:20px;margin-bottom:10px}.hero h1{margin-bottom:18px}.hero .who{margin-bottom:24px}
+.panel .who{justify-content:flex-start}.panel .who button{background:#e9eefc;color:var(--ink)}.panel .who [aria-checked=true]{background:#fff6da;border-color:var(--gold)}
+@media (max-width:600px){.who button{width:104px;padding:6px;font-size:17px}.who button .luna{width:60px;height:80px}}
+@media (max-width:600px){#app.title{padding-top:calc(74px + var(--sat))}.title>.luna{width:min(46vw,26vh)}.hero .big{min-height:80px}}

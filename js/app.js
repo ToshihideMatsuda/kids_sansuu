@@ -31,12 +31,17 @@
     if (el && mood !== undefined) Luna.mood(el, mood);
     return Sound.say(key, text, (on) => el?.classList.toggle('talk', on));
   };
-  const line = (k, opt) => speak('sys-' + k, S.lines[k].text, opt);
+  // 録音はルナの声。なまえを言う hello だけは、ソラのときは字だけにする
+  const words = (k) => (k === 'hello' && Luna.who === 'sora' ? S.lines.hello.text.replace('わたしは ルナ', 'ぼくは ソラ') : S.lines[k].text);
+  const line = (k, opt) => speak(k === 'hello' && Luna.who === 'sora' ? '' : 'sys-' + k, words(k), opt);
+  const setWho = (w) => { Luna.who = w; try { localStorage.setItem('sansuu-who', w); } catch {} };
+  try { if (localStorage.getItem('sansuu-who') === 'sora') Luna.who = 'sora'; } catch {}
+  const whoButtons = () => `<div class="who" role="radiogroup" aria-label="だれと いっしょに あそぶ？">${Object.entries(Luna.names).map(([w, n]) => `<button role="radio" aria-checked="${w === Luna.who}" data-who="${w}">${Luna.svg(w)}<b>${n}</b></button>`).join('')}</div>`;
   const counter = () => `<div class="counter" aria-label="${grade}ねんせいの ほし"><small>${grade}ねん</small>${ICON.star}<b>${stars()}</b></div>`;
   function screen(name, html) { run++; Sound.stop(); fx.replaceChildren(); app.className = name; app.innerHTML = html; app.scrollTop = 0; voiceButton(); paintSky(); return run; }
   function voiceButton() { // ルナの声のオン・オフ。どの画面でも上に出しておく
     const b = document.createElement('button'), draw = () => { b.setAttribute('aria-checked', Sound.voiceOn); b.innerHTML = `${ICON.voice}<span>こえ</span>`; const v = $('video', app); if (v) v.muted = !Sound.voiceOn; };
-    b.className = 'voice'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'ルナの こえ');
+    b.className = 'voice'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'あんないの こえ');
     b.addEventListener('click', () => { Sound.unlock(); Sound.set('voice', !Sound.voiceOn); draw(); $('.switch[data-k=voice]', app)?.setAttribute('aria-checked', Sound.voiceOn); });
     draw(); ($('header', app) || app).append(b);
   }
@@ -50,7 +55,8 @@
 
   /* ---- タイトル ---- */
   function title() {
-    screen('title', `<div class="hero"><h1><span>ルナの</span>ほしの さんすう</h1><button class="big go" id="start">${ICON.play}はじめる</button><small>おとが でます</small></div>${Luna.svg()}`);
+    screen('title', `<div class="hero"><h1><span>${Luna.names[Luna.who]}の</span>ほしの さんすう</h1><p class="ask-who">だれと いっしょに あそぶ？</p>${whoButtons()}<button class="big go" id="start">${ICON.play}はじめる</button><small>おとが でます</small></div>${Luna.svg()}`);
+    on('[data-who]', (_, b) => { Sound.sfx.tap(); setWho(b.dataset.who); title(); });
     on('#start', () => { Sound.sfx.star(); home(true); });
   }
 
@@ -59,7 +65,7 @@
     const units = S.grades[grade];
     const next = units.find((u) => !isClear(u));
     const my = screen('home', `<header><div class="grades" role="tablist">${S.curriculum.filter((c) => S.grades[c.grade]).map((c) => `<button role="tab" aria-selected="${c.grade === grade}" data-grade="${c.grade}"><span>${c.icon}</span>${c.grade}ねん<em>${ICON.star}${stars(c.grade)}</em></button>`).join('')}</div>${counter()}<button class="parents">おうちの方へ</button></header>
-      <div class="mapwrap">${luna(first ? S.lines.hello.text : S.lines.choose.text, '<button class="pill mix">🌈 おまかせ</button>')}
+      <div class="mapwrap">${luna(words(first ? 'hello' : 'choose'), '<button class="pill mix">🌈 おまかせ</button>')}
       <div class="map"><svg class="lines" aria-hidden="true"></svg>${units.map((u) => `<button class="planet ${isClear(u) ? 'clear' : ''} ${u === next ? 'next' : ''}" data-unit="${u.id}"><span class="orb">${u.icon}</span><b>${u.title}</b><span class="stars" aria-label="${got(u)}こ クリア">${Array.from({ length: SET }, (_, i) => `<i class="${i < got(u) ? 'on' : ''}">${ICON.star}</i>`).join('')}</span></button>`).join('')}</div></div>`);
     Sound.bgm('home');
     on('[data-grade]', (_, b) => { Sound.sfx.tap(); grade = +b.dataset.grade; home(); });
@@ -259,11 +265,13 @@
     const sw = (k, name) => `<button class="switch" role="switch" aria-checked="${Sound[k + 'On']}" data-k="${k}"><span></span>${name}</button>`;
     screen('parents-page', `<div class="panel"><div class="top"><h2>おうちの方へ</h2><button class="pill" id="back">もどる</button></div>
       <div class="sw">${sw('music', '音楽')}${sw('voice', '音声ガイド')}</div>
+      <h3>案内役</h3>${whoButtons()}
       <h3>パスコード</h3><div class="links"><button class="pill" id="setpass">${pass.h ? 'パスコードを変える' : 'パスコードを決める'}</button>${pass.h ? '<button class="pill" id="nopass">パスコードをやめる</button>' : ''}</div>
       <h3>学習状況</h3>${Object.keys(S.grades).map(table).join('')}
       <p>単元は「小学校学習指導要領（平成29年告示）解説 算数編」（文部科学省）をもとに構成した独自教材です。問題は毎回自動で作られます。文部科学省の認定・監修を受けたものではありません。</p>
       <p>記録はこの端末のブラウザの中だけに保存されます。</p><button class="pill danger" id="reset">記録をすべて消す</button></div>`);
     on('#back', () => home());
+    on('[data-who]', (_, b) => { Sound.sfx.tap(); setWho(b.dataset.who); $$('[data-who]', app).forEach((x) => x.setAttribute('aria-checked', x === b)); });
     on('#setpass', () => setPass(false)); on('#nopass', () => { savePass({}); parents(); });
     on('.switch', (_, b) => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', v); Sound.set(b.dataset.k, v); $('.voice', app).setAttribute('aria-checked', Sound.voiceOn); });
     on('#reset', (_, b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '本当に消しますか？ もう一度押すと消えます'; return; } P = blank(); save(); parents(); });
