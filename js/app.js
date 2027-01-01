@@ -17,11 +17,17 @@
   try { P = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
   for (const [id, r] of Object.entries(P.solved || {})) { const u = (P.units[id.split('-')[0]] ||= { ok: 0, first: 0 }); u.ok++; if (r.first) u.first++; } // 前の版の記録を引きつぐ
   delete P.solved; delete P.seen;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
+  // 保護者モード: 全学年を開け、何も記録しない。変数だけに持つので、読みこみ直すと必ず切れる
+  let free = false, kept = null; const freeRecent = {}; // kept: お試しの記録を使っている間、本物の記録をよけておく場所
+  const trial = (on) => { if (kept) { P = kept; kept = null; } if (on && free) { kept = P; P = { ...blank(), recent: freeRecent }; } };
+  const save = () => { if (kept) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
   const rec = (u) => P.units[u.id] || { ok: 0, first: 0 }, got = (u) => Math.min(SET, rec(u).ok), isClear = (u) => got(u) === SET;
   // 星は、単元ごとに ふつう5つ＋スペシャル3つの枠。1つの枠は1回だけ増え、同じ単元を何度解いても増えない。sp = 3つの型のうち自分の力で解けたもの
   const spDone = (u) => [0, 1, 2].map((t) => !!rec(u).sp?.[t]), add = (g, f) => (S.grades[g] || []).reduce((a, u) => a + f(u), 0);
   const stars = (g = grade) => add(g, got), reds = (g = grade) => add(g, (u) => spDone(u).filter(Boolean).length), max = (g = grade) => S.grades[g].length * SET, open = (g = grade) => add(g, (u) => isClear(u) * 3); // open = 枠が見えているスペシャルの数
+
+  // 学年は、前の学年までの全単元で ふつうの星が5つそろうと開く。blocker = まだ終わっていない、いちばん下の学年（無ければ undefined）
+  const blocker = (g) => (free ? undefined : Object.keys(S.grades).map(Number).find((x) => x < g && !S.grades[x].every(isClear)));
 
   /* ---- 共通部品 ---- */
   let run = 0, grade = 1; // run: 画面が変わったら古い処理を止めるための番号
@@ -39,14 +45,14 @@
   const setWho = (w) => { Luna.who = w; try { localStorage.setItem('sansuu-who', w); } catch {} };
   try { const w = localStorage.getItem('sansuu-who'); if (Luna.names[w]) Luna.who = w; } catch {} // 選んだ案内役は端末に残る
   const whoButtons = () => `<div class="who" role="radiogroup" aria-label="だれと いっしょに あそぶ？">${Object.entries(Luna.names).map(([w, n]) => `<button role="radio" aria-checked="${w === Luna.who}" data-who="${w}">${Luna.svg(w)}<b>${n}</b></button>`).join('')}</div>`;
-  const count = () => `<small>${grade}ねん</small><span>${ICON.star}<b>${stars()}</b><em>/${max()}</em></span>${open() ? `<span class="sp">${kira(true)}<b>${reds()}</b><em>/${open()}</em></span>` : ''}`;
+  const count = () => (kept ? '<small class="nolog">保護者モード<br>記録しません</small>' : `<small>${grade}ねん</small><span>${ICON.star}<b>${stars()}</b><em>/${max()}</em></span>${open() ? `<span class="sp">${kira(true)}<b>${reds()}</b><em>/${open()}</em></span>` : ''}`);
   const K = (html) => KANJI.ruby(html, grade); // 問題文とヒントは、学年までに習う漢字にふりがなを付けて出す
   const counter = () => `<div class="counter" aria-label="${grade}ねんせいの ほし">${count()}</div>`;
   // 単元の星の並び。地図と問題の画面で同じものを出す。now = いま解いている枠
   const five = (u, now) => Array.from({ length: SET }, (_, i) => `<i class="${i < got(u) ? 'on' : ''} ${i === now ? 'now' : ''}">${ICON.star}</i>`).join('');
   const three = (u, now, cls = '') => spDone(u).map((on, i) => kira(on, `${i + SET === now ? 'now' : ''} ${cls}`, i)).join('');
   const kira = (on, cls = '', i = 0) => `<i class="kira ${on ? 'on' : ''} ${cls}" style="--d:${i * 200}ms">${ICON.star}</i>`; // スペシャルのキラキラの星
-  function screen(name, html) { run++; Sound.stop(); fx.replaceChildren(); app.className = name; app.innerHTML = html; app.scrollTop = 0; voiceButton(); paintSky(); return run; }
+  function screen(name, html) { run++; Sound.stop(); fx.replaceChildren(); app.className = name; document.body.classList.toggle('free', free); app.innerHTML = html; app.scrollTop = 0; voiceButton(); paintSky(); return run; }
   function voiceButton() { // ルナの声のオン・オフ。どの画面でも上に出しておく
     const b = document.createElement('button'), draw = () => { b.setAttribute('aria-checked', Sound.voiceOn); b.innerHTML = `${ICON.voice}<span>こえ</span>`; const v = $('video', app); if (v) v.muted = !Sound.voiceOn; };
     b.className = 'voice'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'あんないの こえ');
@@ -56,6 +62,7 @@
   const on = (sel, fn) => $$(sel, app).forEach((b) => b.addEventListener('click', (e) => { Sound.unlock(); fn(e, b); }));
 
   function paintSky() { // 集めた星の数だけ、空に金色の星がふえる
+    if (kept) return;
     const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
     const dot = (i, cls, size) => `<i class="${cls}" style="left:${(rnd(i, 1) * 100).toFixed(1)}%;top:${(rnd(i, 2) * 100).toFixed(1)}%;--s:${size}px;animation-delay:-${(rnd(i, 3) * 4).toFixed(1)}s"></i>`;
     $('#sky').innerHTML = Array.from({ length: 46 }, (_, i) => dot(i + 900, 'dust', 2 + Math.round(rnd(i, 4) * 2))).join('') + Array.from({ length: Math.min(stars(), 200) }, (_, i) => dot(i + 1, 'won', 13 + Math.round(rnd(i, 5) * 12))).join('') + Array.from({ length: Math.min(reds(), 100) }, (_, i) => dot(i + 401, 'won kira', 17 + Math.round(rnd(i, 6) * 12))).join('');
@@ -72,22 +79,29 @@
 
   /* ---- 星の地図 ---- */
   function home(first) {
+    trial(false); if (blocker(grade)) grade = blocker(grade);
     const units = S.grades[grade];
     const next = units.find((u) => !isClear(u));
-    const my = screen('home', `<header><div class="grades" role="tablist">${S.curriculum.filter((c) => S.grades[c.grade]).map((c) => `<button role="tab" aria-selected="${c.grade === grade}" data-grade="${c.grade}">${c.icon} ${c.grade}ねん</button>`).join('')}</div>${counter()}<button class="parents">おうちの方へ</button></header>
-      <div class="mapwrap">${luna(words(first ? 'hello' : 'choose'), '<button class="pill mix">🌈 おまかせ</button>')}
+    const my = screen('home', `<header><div class="grades" role="tablist">${S.curriculum.filter((c) => S.grades[c.grade]).map((c) => `<button role="tab" aria-selected="${c.grade === grade}" ${blocker(c.grade) ? 'aria-disabled="true"' : ''} data-grade="${c.grade}">${blocker(c.grade) ? '🔒' : c.icon} ${c.grade}ねん</button>`).join('')}</div>${counter()}<button class="parents">おうちの方へ</button></header>
+      <div class="mapwrap">${luna(words(first ? 'hello' : 'choose'), `<div class="tools"><button class="pill mix">🌈 おまかせ</button><button class="freesw" role="switch" aria-checked="${free}"><span></span>保護者モード</button></div>`)}
       <div class="map"><svg class="lines" aria-hidden="true"></svg>${units.map((u) => `<div class="unit"><button class="planet ${isClear(u) ? 'clear' : ''} ${u === next ? 'next' : ''}" data-unit="${u.id}"><span class="orb">${u.icon}</span><b>${u.title}</b><span class="stars" aria-label="${got(u)}こ クリア">${five(u)}</span>${isClear(u) ? `<span class="stars" aria-label="スペシャル ${spDone(u).filter(Boolean).length}こ クリア">${three(u)}</span>` : ''}</button></div>`).join('')}</div></div>`);
     const tabs = $('.grades', app), cur = $('[aria-selected="true"]', tabs); tabs.scrollLeft = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2; // スマホで、選んだ学年を見える所へ
     Sound.bgm('home');
-    on('[data-grade]', (_, b) => { Sound.sfx.tap(); grade = +b.dataset.grade; home(); });
+    on('[data-grade]', (_, b) => { const g = blocker(+b.dataset.grade); if (g) { Sound.sfx.oops(); locked(g); return; } Sound.sfx.tap(); grade = +b.dataset.grade; home(); });
     on('[data-unit]', (_, b) => { Sound.sfx.tap(); begin(units.find((u) => u.id === b.dataset.unit)); });
     on('.mix', () => { Sound.sfx.tap(); quiz(units); });
-    on('.parents', gate);
+    on('.parents', () => gate(parents));
+    on('.freesw', () => { Sound.sfx.tap(); if (free) { free = false; home(); } else gate(() => { free = true; home(); }, true); }); // 切るときはパスコード不要
     drawLines();
     (async () => {
       if (first && !(await line('hello', { mood: 'happy' }))) return;
       if (run === my) line('choose', { mood: '' });
     })();
+  }
+  function locked(g) { // まだ開いていない学年をおしたとき
+    const c = document.createElement('div'), left = max(g) - stars(g); c.className = 'appear locked'; c.setAttribute('role', 'status');
+    c.innerHTML = `<div>🔒</div><b>${g}ねんせいの もんだいを<br>ぜんぶ おわらせてね！</b><p>あと ほし ${left}こ だよ</p>`; fx.replaceChildren(c);
+    setTimeout(() => c.classList.add('bye'), 2600); setTimeout(() => c.remove(), 3000);
   }
   function drawLines() { // 単元を星座の線でつなぐ
     const map = $('.map', app); if (!map) return;
@@ -135,6 +149,7 @@
   const spSet = (u, types) => (types.length ? GEN.set([{ id: u.id + 'x', make: types.map((t) => () => ({ ...SPECIAL[u.id][t](), t })) }], types.length, P.recent) : []).map((q) => ({ ...q, unit: u, sp: true, slot: SET + q.t })).sort((a, b) => a.t - b.t);
   // units が1つなら、その単元の空いた星の枠を前から順に解く（全部うまっていたら、8問とも練習）。複数なら「おまかせ」の5問
   function quiz(units) {
+    trial(true);
     const one = units.length === 1 ? units[0] : null, full = one && isClear(one) && spDone(one).every(Boolean), from = one && !full ? got(one) : 0;
     const set = from < SET ? GEN.set(units, SET - from, P.recent).map((q, i) => ({ ...q, slot: one ? from + i : -1 })) : [];
     if (one) set.push(...spSet(one, [0, 1, 2].filter((t) => full || !spDone(one)[t])));
@@ -161,7 +176,7 @@
         const r = (P.units[u.id] ||= { ok: 0, first: 0 }), pass = !sp || misses < 2, had = sp ? spDone(u)[q.t] : isClear(u), star = pass && !had; // スペシャルの星は、まちがいが1回までのとき
         if (star) { won[sp ? 1 : 0]++; $$('.steps i', app)[slot]?.classList.add('on'); }
         if (!sp) { r.ok++; if (!misses) r.first++; } else if (star) (r.sp ||= [0, 0, 0])[q.t] = 1;
-        save(); if (star) flyStar(b, sp); confetti(star && sp ? 50 : 26);
+        save(); if (star && !kept) flyStar(b, sp); confetti(star && sp ? 50 : 26);
         line(misses ? 'retryok' : 'praise' + (1 + Math.floor(Math.random() * 5)), { mood: 'happy', ...(pass || had ? {} : { bubble: 'できたね！ キラキラの ほしは、つぎに といた ときに ねらおう！' }) });
         await wait(1100); if (run !== my) return;
         if (last) { // 5つそろったら、空いた星の枠が3つ出てくる
@@ -286,7 +301,7 @@
     const all = S.grades[grade], one = units.length === 1 ? units[0] : null, nx = one && all[all.indexOf(one) + 1], full = one && isClear(one) && spDone(one).every(Boolean);
     const got1 = [won[0] && `ほしを <b>${won[0]}</b>こ`, won[1] && `キラキラの ほしを <b>${won[1]}</b>こ`].filter(Boolean).join('、');
     const row = (a, d, cls) => `<div class="won-row ${cls}">${a.map((x, i) => `<i class="${cls && 'kira'} ${x ? 'on' : 'off'}" style="--d:${d + i * 200}ms">${ICON.star}</i>`).join('')}</div>`;
-    screen('result', `<div class="medal"><h2>${one ? one.title : '🌈 おまかせ'}<br>${full ? 'ぜんぶ クリア！' : 'クリア！'}</h2>${one ? row(Array.from({ length: SET }, (_, i) => i < got(one)), 300, '') + row(spDone(one), 1400, 'plus') : ''}<p>${got1 ? got1 + ' あつめたよ！' : full || !one ? 'たくさん れんしゅう できたね！' : 'のこりの ほしは、また ちょうせん しよう！'}</p>
+    screen('result', `<div class="medal"><h2>${one ? one.title : '🌈 おまかせ'}<br>${full ? 'ぜんぶ クリア！' : 'クリア！'}</h2>${one ? row(Array.from({ length: SET }, (_, i) => i < got(one)), 300, '') + row(spDone(one), 1400, 'plus') : ''}<p>${kept ? '保護者モードなので、記録は のこりません。' : got1 ? got1 + ' あつめたよ！' : full || !one ? 'たくさん れんしゅう できたね！' : 'のこりの ほしは、また ちょうせん しよう！'}</p>
       <button class="big go" id="more">もっと とく！${ICON.play}</button><div class="btns"><button class="pill" id="map">ほしの ちずへ</button>${nx ? `<button class="pill" id="nx">${nx.icon} ${nx.title}へ</button>` : ''}</div></div>${luna(S.lines.clear.text)}`);
     Sound.sfx.clear(); confetti(full ? 110 : 70);
     setTimeout(((my) => () => { if (run !== my) return; line('clear', { mood: 'happy' }); $$('.kira.on', app).forEach((e) => { const r = e.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2, 12); }); })(run), 2000);
@@ -315,23 +330,25 @@
     const n = (pass.n || 0) + 1, stop = n >= 5; savePass({ h: pass.h, n: stop ? 0 : n, until: stop ? Date.now() + 30000 : 0 });
     return stop ? '5回まちがえました。30秒待ってから入力してください。' : msg;
   };
-  function gate() {
-    if (!pass.h) return adult(() => setPass(true));
-    pin('保護者の方へ', 'パスコードを入力してください。', guard((v) => hash(v) === pass.h, 'パスコードがちがいます。', parents), '<button class="pill" id="forgot">パスコードを忘れた</button>');
-    on('#forgot', () => adult(() => setPass(false)));
+  // next: 確かめたあとの行き先。must: パスコードを決めずには進めない
+  function gate(next, must) {
+    if (!pass.h) return adult(() => setPass(!must, next));
+    pin('保護者の方へ', 'パスコードを入力してください。', guard((v) => hash(v) === pass.h, 'パスコードがちがいます。', next), '<button class="pill" id="forgot">パスコードを忘れた</button>');
+    on('#forgot', () => adult(() => setPass(false, next)));
   }
   function adult(next) { // パスコードが無い・忘れたときの確認。答えはかならず4けた
     const a = 32 + Math.floor(Math.random() * 67), b = 32 + Math.floor(Math.random() * 67);
     pin('保護者の方の確認', `${a} × ${b} の答えを入力してください。（電卓を使ってもかまいません）`, guard((v) => +v === a * b, '答えがちがいます。', next));
   }
-  function setPass(later) {
+  function setPass(later, next = parents) {
     const first = (note) => {
-      pin('パスコードを決める', note, (v) => { pin('パスコードを決める', '確認のため、もう一度入力してください。', (w) => { if (w !== v) { first('2回の入力がちがいました。もう一度、4けたの数字を決めてください。'); return ''; } savePass({ h: hash(v) }); parents(); return ''; }); return ''; }, later ? '<button class="pill" id="later">あとで決める</button>' : '');
-      on('#later', () => parents());
+      pin('パスコードを決める', note, (v) => { pin('パスコードを決める', '確認のため、もう一度入力してください。', (w) => { if (w !== v) { first('2回の入力がちがいました。もう一度、4けたの数字を決めてください。'); return ''; } savePass({ h: hash(v) }); next(); return ''; }); return ''; }, later ? '<button class="pill" id="later">あとで決める</button>' : '');
+      on('#later', () => next());
     };
     first('保護者の方だけが知っている、4けたの数字を決めてください。');
   }
   function parents() {
+    trial(false);
     const table = (g) => `<details ${g === '1' ? 'open' : ''}><summary><b>${g}年生（星 ${stars(g)}/${max(g)}・スペシャル ${reds(g)}/${open(g)}）</b></summary><div class="scroll"><table><thead><tr><th>単元</th><th>指導要領の内容</th><th>正解した数</th><th>1回で正解</th><th>スペシャル</th></tr></thead><tbody>${S.grades[g].map((u) => { const r = rec(u); return `<tr><th>${u.icon} ${u.title}</th><td>${u.area}<br><small>${u.mext}</small></td><td>${r.ok}</td><td>${r.ok ? Math.round(r.first / r.ok * 100) + '%' : '−'}</td><td>${spDone(u).filter(Boolean).length}/3</td></tr>`; }).join('')}</tbody></table></div></details>`;
     const sw = (k, name) => `<button class="switch" role="switch" aria-checked="${Sound[k + 'On']}" data-k="${k}"><span></span>${name}</button>`;
     screen('parents-page', `<div class="panel"><div class="top"><h2>おうちの方へ</h2><button class="pill" id="back">もどる</button></div>
@@ -340,6 +357,7 @@
       <h3>パスコード</h3><div class="links"><button class="pill" id="setpass">${pass.h ? 'パスコードを変える' : 'パスコードを決める'}</button>${pass.h ? '<button class="pill" id="nopass">パスコードをやめる</button>' : ''}</div>
       <h3>学習状況</h3>${Object.keys(S.grades).map(table).join('')}
       <p>「スペシャル」は、単元の理解を確かめる少し難しい3種類の問題のうち、まちがい1回以内で解けた種類の数です。単元の5問のあとに続けて出ます。スペシャルの全部の数は、いま挑戦できる単元の分だけです。星は1つの単元に5つと3つまでで、同じ単元を何度解いても増えません。「正解した数」は、練習した分も数えます。</p>
+      <p>2年生から上は、前の学年までの全部の単元で、ふつうの星が5つそろうと開きます。地図の画面の「保護者モード」を入れると、全学年の問題を試せます。保護者モードの間は、星も正解した数も記録しません。画面を読みこみ直すと切れます。</p>
       <p>単元は「小学校学習指導要領（平成29年告示）解説 算数編」（文部科学省）をもとに構成した独自教材です。問題は毎回自動で作られます。文部科学省の認定・監修を受けたものではありません。</p>
       <p>記録はこの端末のブラウザの中だけに保存されます。</p><p>バージョン ${VERSION}</p><button class="pill danger" id="reset">記録をすべて消す</button></div>`);
     on('#back', () => home());

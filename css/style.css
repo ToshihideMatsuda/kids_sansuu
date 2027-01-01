@@ -220,3 +220,12 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 /* 4〜6ねんせい */
 .fig{width:min(92cqw,calc(94cqh*var(--r)),640px);height:auto}
 .cross th,.cross td{white-space:nowrap}.cross mark{background:none;color:var(--coral);font-weight:700}
+/* まだ開いていない学年と、保護者モード */
+.grades [aria-disabled=true]{opacity:.45}.appear.locked div{font-size:60px;line-height:1.1}
+.tools{display:flex;flex-direction:column;gap:12px;flex:none}
+.freesw{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 14px;border-radius:28px;border:2px solid #ffffff77;color:#fff;font-size:16px;white-space:nowrap}
+.freesw span{width:44px;height:26px;border-radius:13px;background:#0e1842;position:relative;flex:none}.freesw span:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.freesw[aria-checked=true]{background:#fff;color:var(--ink)}.freesw[aria-checked=true] span{background:#2c9a72}.freesw[aria-checked=true] span:after{left:21px}
+body.free:after{content:"";position:fixed;inset:0;border:5px solid #4ccb9f;pointer-events:none;z-index:50}
+.counter .nolog,.home .counter .nolog,.quiz .counter .nolog{display:block;font-size:14px;line-height:1.3;grid-row:auto}
+@media (max-width:600px){.tools{flex-direction:row}.freesw{font-size:14px;padding:0 10px}.counter .nolog,.quiz .counter .nolog{display:block;font-size:11px}}
