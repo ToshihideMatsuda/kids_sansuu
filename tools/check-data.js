@@ -5,7 +5,7 @@ const val = (s) => { // 式を計算する（アプリ側の計算とは別に�
   const js = String(s).replace(/<span class="fr"><i>(\d+)<\/i><i>(\d+)<\/i><\/span>/g, '($1/$2)').replace(/＋/g, '+').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/（/g, '(').replace(/）/g, ')');
   if (!/^[\d\s.+\-*/()]+$/.test(js)) throw new Error('計算できない式: ' + s); return Function(`return ${js}`)();
 };
-const plain = (s) => String(s).replace(/<span.*?<\/span>/g, (m) => m).replace(/(cm|mm|km|kg|mL|dL|[Lmgt]|びょう|えん|ばい|にん|さつ|ぷん|ふん)$/, '');
+const plain = (s) => String(s).replace(/<span.*?<\/span>/g, (m) => m).replace(/(cm[²³]|k?m[²³]|cm|mm|km|kg|mL|dL|kL|ha|[Lmgta%°]|びょう|えん|ばい|にん|さつ|ぷん|ふん|おく|ちょう|まん|こ|まい|ど|じ|とおり|てん|じかん|だい|はこ|けた|わり|ほん|しゅう)$/, '');
 for (const [g, units] of Object.entries(S.grades)) {
   let sum = 0; const rows = [];
   for (const u of units) {
@@ -20,13 +20,13 @@ for (const [g, units] of Object.entries(S.grades)) {
         if (q.visual.type === 'eq' && !q.big) { // 絵の欄が、問題文の繰り返しや「?」だけになっていないか
           const s = q.visual.s.replace(/<[^>]+>/g, ' '), txt = q.text.replace(/<[^>]+>/g, ' ');
           if (/^[?□\s　]*$/.test(s)) err('絵の欄が ?だけ');
-          else if (!/[＝□]/.test(s) && !/くらいの すうじ|カード/.test(txt) && (s.match(/[\d.]+/g) || ['']).every((n) => txt.includes(n))) err('絵の欄が 問題文の繰り返し');
+          else if (!/[＝□x]/.test(s) && !/くらいの すうじ|カード/.test(txt) && (s.match(/[\d.]+/g) || ['']).every((n) => txt.includes(n))) err('絵の欄が 問題文の繰り返し');
           if (txt.length > 34 && !/カード/.test(txt)) err('長い文章題に 字だけの絵');
         }
         for (const t of [q.text, q.hint || '']) { // ふりがな付き漢字: 読みが元の文と同じで、その学年までの漢字だけか
           const r = KANJI.ruby(t, +g), strip = (x) => x.replace(/<[^>]+>/g, '');
-          const RAW = { 九九: 'くく', 正方形: 'せいほうけい', 長方形: 'ちょうほうけい', 一: 'いち', 十: 'じゅう', 百: 'ひゃく', 千: 'せん' };
-          const yomi = (x) => strip(x).replace(/九九|正方形|長方形|[一十百千]/g, (k) => RAW[k]);
+          const RAW = { 九九: 'くく', 正方形: 'せいほうけい', 長方形: 'ちょうほうけい', 一: 'いち', 万: 'まん', 十: 'じゅう', 百: 'ひゃく', 千: 'せん' };
+          const yomi = (x) => strip(x).replace(/九九|正方形|長方形|[一十百千万]/g, (k) => RAW[k]);
           if (yomi(r.replace(/<ruby>.*?<rt>(.*?)<\/rt><\/ruby>/g, '$1')) !== yomi(t)) err('ふりがなが 元の文とちがう');
           if ([...r.replace(/<rt>.*?<\/rt>/g, '')].some((c) => /[一-龥]/.test(c) && !(KANJI.gradeOf(c) >= 1 && KANJI.gradeOf(c) <= +g))) err('習っていない漢字');
           if (/[一-龥]/.test(r.replace(/<ruby>.*?<\/ruby>/g, ''))) err('ふりがなの無い漢字');

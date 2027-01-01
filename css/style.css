@@ -216,3 +216,7 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 .ver{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));color:#fff;opacity:.7;font-size:14px}
 /* iPad 縦のタイトル: 絵を小さくして、上が欠けないようにする */
 @media (orientation:portrait) and (min-width:601px){.title>.luna{width:min(46vw,34vh)}}
+
+/* 4〜6ねんせい */
+.fig{width:min(92cqw,calc(94cqh*var(--r)),640px);height:auto}
+.cross th,.cross td{white-space:nowrap}.cross mark{background:none;color:var(--coral);font-weight:700}

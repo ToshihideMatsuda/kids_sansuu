@@ -1,7 +1,7 @@
 # ルナの ほしの さんすう
 
 5歳から使える、小学校算数の学習アプリ（HTML / CSS / JavaScript のみ、ビルド不要）。
-**1〜3年生の40単元・191種類の型から、毎回ちがう問題をその場で作って出題**します。4〜6年生は準備中で、画面には出していません（`js/data/gradeN.js` を作ると自動で出ます）。
+**1〜6年生の86単元・440種類の型から、毎回ちがう問題をその場で作って出題**します。
 
 ## iPad で開く
 
@@ -21,17 +21,19 @@ node tools/serve.js
 | `js/gen.js` | 自動作問の道具（乱数、まちがい選択肢、重複よけ） |
 | `js/data/grade1.js` | 1年生の単元・説明アニメ・ルナのせりふ |
 | `js/data/grade1-make.js` | 1年生の問題の型 |
-| `js/data/grade2.js` `grade3.js` | 2・3年生の単元と問題の型 |
-| `js/data/special.js` | スペシャル問題の型（1単元に3つ） |
-| `js/data/curriculum.js` | 4〜6年生の単元一覧 |
+| `js/data/grade2.js` 〜 `grade6.js` | 2〜6年生の単元と問題の型 |
+| `js/data/special.js` `special-upper.js` | スペシャル問題の型（1単元に3つ。1〜3年と4〜6年） |
+| `js/data/curriculum.js` | 学年の一覧（地図のタブ） |
+| `js/fig.js` | 4〜6年生の図形・グラフの絵と、答えの形を作る道具 |
 | `js/kanji.js` | 問題文とヒントを、学年に合わせてふりがな付きの漢字にする |
 | `js/visuals.js` | りんご、時計、10の束などの絵 |
 | `js/avatar.js` | 案内役ルナとソラ（表情: talk / happy / think） |
 | `js/audio.js` | BGM・効果音（その場で合成）と声の再生 |
 | `js/app.js` | 画面の流れ、星、記録 |
 | `ios/` | 公開サイトを全画面で開く iOS アプリ |
+| `tools/mac.sh` | 手元の Mac でしかできない作業（タグを送る、公開する）。Claude Code が実行する |
 | `docs/roadmap.md` | 学年ごとの計画と、まだ入っていない内容 |
-| `AGENTS.md` `CLAUDE.md` | AI に開発を頼むときの決まり（本文は `AGENTS.md`） |
+| `AGENTS.md` `CLAUDE.md` | AI に開発を頼むときの決まり（本文は `CLAUDE.md`） |
 
 - **問題を足す**: 単元の `make` に「よぶたびに新しい問題を返す関数」を1つ足し、`node tools/check-data.js` で点検する（大量に作らせて、式から答えを計算しなおす）。
 - **答え方**: 答えが数の問題は、入力欄の下に1列に並ぶ数字ボタンで打ちこみます（「1もじ けす」「こたえる」）。大小・図形・見えている中から選ぶ問題は選択式です。`choices` の正解の文字から自動で決まり、選択式のままにしたい問題は `pick: true` を付けます。小数や分数の単元には `dot: true` を付けます。

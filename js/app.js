@@ -77,6 +77,7 @@
     const my = screen('home', `<header><div class="grades" role="tablist">${S.curriculum.filter((c) => S.grades[c.grade]).map((c) => `<button role="tab" aria-selected="${c.grade === grade}" data-grade="${c.grade}">${c.icon} ${c.grade}ねん</button>`).join('')}</div>${counter()}<button class="parents">おうちの方へ</button></header>
       <div class="mapwrap">${luna(words(first ? 'hello' : 'choose'), '<button class="pill mix">🌈 おまかせ</button>')}
       <div class="map"><svg class="lines" aria-hidden="true"></svg>${units.map((u) => `<div class="unit"><button class="planet ${isClear(u) ? 'clear' : ''} ${u === next ? 'next' : ''}" data-unit="${u.id}"><span class="orb">${u.icon}</span><b>${u.title}</b><span class="stars" aria-label="${got(u)}こ クリア">${five(u)}</span>${isClear(u) ? `<span class="stars" aria-label="スペシャル ${spDone(u).filter(Boolean).length}こ クリア">${three(u)}</span>` : ''}</button></div>`).join('')}</div></div>`);
+    const tabs = $('.grades', app), cur = $('[aria-selected="true"]', tabs); tabs.scrollLeft = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2; // スマホで、選んだ学年を見える所へ
     Sound.bgm('home');
     on('[data-grade]', (_, b) => { Sound.sfx.tap(); grade = +b.dataset.grade; home(); });
     on('[data-unit]', (_, b) => { Sound.sfx.tap(); begin(units.find((u) => u.id === b.dataset.unit)); });

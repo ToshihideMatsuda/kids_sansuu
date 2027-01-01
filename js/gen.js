@@ -29,6 +29,7 @@
 
   const fr = (n, d) => `<span class="fr"><i>${n}</i><i>${d}</i></span>`;
   const fun = (m) => m + ([0, 1, 3, 4, 6, 8].includes(m % 10) ? 'ぷん' : 'ふん');
+  const hon = (n) => n + ({ 1: 'ぽん', 3: 'ぼん', 6: 'ぽん', 8: 'ぽん', 0: 'ぽん' }[n % 10] || 'ほん');
   const time = (h, m) => `${(h + 11) % 12 + 1}じ${m ? ' ' + fun(m) : ''}`;
 
   // 正解の文字（例 '5cm 8mm'）を、数字を打ちこむ欄と前後のことばに分ける。数字で答えない問題は null（選んで答える）
@@ -58,5 +59,5 @@
     }
     return out;
   }
-  root.GEN = Object.assign(G, { int, pick, shuffle, some, until, nums, words, Q, TEXT, tap, fr, fun, time, sign, set, blanks, right });
+  root.GEN = Object.assign(G, { int, pick, shuffle, some, until, nums, words, Q, TEXT, tap, fr, fun, hon, time, sign, set, blanks, right });
 })(globalThis);
