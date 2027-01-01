@@ -41,7 +41,7 @@ node --check js/app.js        # 構文の確認（変えたファイルごとに
 
 ## Git と個人情報
 
-- コミットや push は、頼まれたときだけ行う。
+- コミットや push は、頼まれたときだけ行う。公開リポジトリで、`master` への push はそのまま GitHub Pages のサイトに反映される。
 - メールアドレス、API キー、端末内のパスをファイルに書かない。
 - コミットの作者には GitHub の noreply アドレスを使う。新しく clone したら `git config user.email` を確認する。
 - `.tools/`（音声生成の環境）はコミットしない。
