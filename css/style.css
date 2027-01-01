@@ -165,3 +165,7 @@ header{display:flex;align-items:center;gap:14px;flex:none;color:#fff}
 @media (max-width:600px){#app.result{padding-top:calc(74px + var(--sat))}.voice{min-width:48px;min-height:48px;padding:0 8px}.voice span{display:none}}
 .counter{flex:none;white-space:nowrap}
 @media (max-width:600px){.quiz header{gap:8px}.quiz .steps{font-size:22px}.counter{padding:4px 12px 4px 10px;gap:5px}.counter small{font-size:14px}.quiz .tag{display:none}}
+@media (max-width:600px){.ask h2.long{font-size:17px}}
+/* 文章だけの問題: 大きな字でまんなかに */
+.textonly .stage{display:none}.textonly .ask{flex:1;align-items:center;min-height:0}.textonly .ask h2{font-size:min(38px,5.2cqw + 6px);line-height:1.7;max-width:24em;margin:auto}.textonly .ask h2.long{font-size:32px}
+@media (max-width:600px){.textonly .ask h2{font-size:22px}.textonly .ask h2.long{font-size:18px;line-height:1.6}}

@@ -1,12 +1,12 @@
 /* 小学2年生。準拠: 小学校学習指導要領（平成29年告示）解説 算数編 第2学年。説明アニメは未作成（scenes を足すと流れる）。 */
 (function (root) {
   const S = (root.SANSUU = root.SANSUU || { grades: {} });
-  const { int, pick, shuffle, some, until, nums, words, Q, tap, fr, fun, time } = root.GEN;
+  const { int, pick, shuffle, some, until, nums, words, Q, TEXT, tap, fr, fun, time } = root.GEN;
   const A = 'A 数と計算', B = 'B 図形', C = 'C 測定', D = 'D データの活用', COLOR = ['#7cc9ff', '#ff9d8a', '#ffd76a', '#8fe0bf', '#cdb8ff'];
   const KID = ['ゆいさん', 'はるとさん', 'さくらさん', 'そうたさん', 'めいさん', 'りくさん'];
   const PET = ['🐶', '🐱', '🐰', '🐼', '🐻', '🦁', '🐵'], name = (e) => root.V.names[e];
   const poly = (k, r = int(0, 11) * 30) => ({ k, r, c: pick(COLOR) });
-  const unitQ = (list, units) => () => { const [t, n, u] = pick(list); return Q(`${t}は、やく ${n}□。□に はいる たんいは？`, { type: 'eq', s: `${n}□` }, words(u, units, { fixed: true }), { hint: 'ほんとうの おおきさを おもいうかべて みよう。' }); };
+  const unitQ = (list, units) => () => { const [t, n, u] = pick(list); return Q(`${t}は、やく ${n}□。□に はいる たんいは？`, TEXT, words(u, units, { fixed: true }), { hint: 'ほんとうの おおきさを おもいうかべて みよう。' }); };
   const count = (k, max) => until(() => some(PET, k).map((e) => [e, int(1, max)]), (l) => new Set(l.map((x) => x[1])).size === k);
 
   S.grades[2] = [
@@ -40,10 +40,10 @@
     { id: 'g2u05', title: '10000までの かず', icon: '🔢', mext: 'A(1)ア', area: A, make: [
       () => { const [a, b, c, e] = [int(0, 4), int(1, 7), int(0, 7), int(1, 8)], n = a * 1000 + b * 100 + c * 10 + e; return Q('ぜんぶで いくつかな？', { type: 'chips', list: [['1000', a], ['100', b], ['10', c], ['1', e]] }, nums(n, [n + 100, n - 10, n + 1000, a * 1000 + b * 100 + e * 10 + c], { min: 1 }), { hint: '1000、100、10、1が それぞれ なんこ あるかな？' }); },
       () => { const d = [int(1, 9), int(0, 9), int(0, 9), int(0, 9)], i = int(0, 3); return Q(`${d.join('')}の ${['千', '百', '十', '一'][i]}のくらいの すうじは？`, { type: 'eq', s: d.join('') }, nums(d[i], d, { max: 9 }), { hint: 'みぎから 一、十、百、千の くらいだよ。' }); },
-      () => { const n = until(() => int(11, 99), (x) => x % 10); return Q(`100を ${n}こ あつめた かずは？`, { type: 'eq', s: `100が ${n}こ` }, nums(n * 100, [n * 10, n * 1000, n + 100], { min: 1 }), { eq: `100 × ${n} ＝ ?`, hint: '100が 10こで 1000だよ。' }); },
+      () => { const n = until(() => int(11, 99), (x) => x % 10); return Q(`100を ${n}こ あつめた かずは？`, TEXT, nums(n * 100, [n * 10, n * 1000, n + 100], { min: 1 }), { eq: `100 × ${n} ＝ ?`, hint: '100が 10こで 1000だよ。' }); },
       () => { const a = int(100, 9999), b = until(() => pick([a + pick([1, -1, 10, -10, 100, -100, 90, -90]), a]), (x) => x !== a && x > 99 && x < 10000); return Q('□に はいる しるしは どっち？', { type: 'eq', s: `${a} □ ${b}` }, { choices: ['＞', '＜'], answer: a > b ? 0 : 1 }, { hint: 'おおきい くらいから じゅんに くらべよう。ひらいて いる ほうが おおきいよ。' }); },
       () => { const st = pick([1, 10, 100]), from = st * 10 * int(1, 89 - (st === 100 ? 80 : 0)), mark = pick([1, 2, 3, 4, 6, 7, 8, 9]), at = (i) => from + st * i; return Q('□に はいる かずは なにかな？', { type: 'numline', label: Array.from({ length: 11 }, (_, i) => at(i)), show: [0, 10], mark }, nums(at(mark), [], { step: st }), { hint: '1めもりは いくつかな？' }); },
-      () => { const k = pick([1, 10, 100, 1000]); return Q(`10000より ${k} ちいさい かずは？`, { type: 'eq', s: `10000 − ${k}` }, nums(10000 - k, [9999, 9990, 9900, 9000]), { eq: `10000 − ${k} ＝ ?`, hint: '10000は 9999の つぎの かずだよ。' }); },
+      () => { const k = pick([1, 10, 100, 1000]); return Q(`10000より ${k} ちいさい かずは？`, TEXT, nums(10000 - k, [9999, 9990, 9900, 9000]), { eq: `10000 − ${k} ＝ ?`, hint: '10000は 9999の つぎの かずだよ。' }); },
     ] },
     { id: 'g2u06', title: 'みずの かさ', icon: '🥛', mext: 'C(1)ア', area: C, make: [
       () => { const l = int(0, 3), dl = int(1, 9); return Q('みずは ぜんぶで どれだけ？', { type: 'jugs', l, d: dl }, l ? words(`${l}L ${dl}dL`, [`${dl}L ${l}dL`, `${l + 1}L ${dl}dL`, `${l}L ${dl % 9 + 1}dL`, `${l + dl}L`]) : nums(dl, [], { u: 'dL', min: 1 }), { hint: '1Lますが いくつ、1dLますが いくつかな？' }); },
@@ -55,10 +55,10 @@
     { id: 'g2u07', title: 'じこくと じかん', icon: '🕰️', mext: 'C(2)ア', area: C, make: [
       () => { const h = int(1, 11), a = int(0, 8) * 5, b = until(() => int(1, 11) * 5, (x) => x > a); return Q('はりが うごいた じかんは なんぷん？', { type: 'clocks', list: [[h, a], [h, b]] }, words(fun(b - a), [fun(b - a + 5), fun(b), fun(Math.abs(b - a - 10) || 15), fun(b - a + 10)]), { eq: `${b} − ${a} ＝ ?`, hint: 'ながい はりが、5ふんずつ いくつ すすんだかな？' }); },
       () => { const h = int(1, 11), a = int(0, 7) * 5, k = until(() => int(1, 10) * 5, (x) => a + x < 60); return Q(`${time(h, a)}の ${fun(k)}あとは なんじ なんぷん？`, { type: 'clocks', list: [[h, a], [null]] }, words(time(h, a + k), [time(h + 1, a + k), time(h, k), time(h, Math.abs(a - k) || 55), time(h, (a + k + 5) % 60)]), { hint: 'ながい はりを すすめて みよう。' }); },
-      () => { const h = int(2, 11), k = int(1, 4), b = pick([true, false]), m = pick([0, 30, 15, 45]); return Q(`${time(h, m)}の ${k}じかん${b ? 'まえ' : 'あと'}は？`, { type: 'clocks', list: [[h, m], [null]] }, words(time(h + (b ? 12 - k : k), m), [time(h + (b ? k : 12 - k), m), time(h, m), time(h + (b ? 13 - k : k + 1), m)]), { hint: 'みじかい はりを うごかして みよう。' }); },
-      () => { const m = int(1, 11) * 5; return Q(`1じかん ${fun(m)}は なんぷんかな？`, { type: 'eq', s: `1じかん ${fun(m)}` }, words(fun(60 + m), [fun(100 + m), fun(10 + m), fun(70 + m), fun(50 + m)]), { eq: `60 ＋ ${m} ＝ ?`, hint: '1じかんは 60ぷんだよ。' }); },
-      () => { const [t, a] = pick([['あさ、おきる 6じ', 0], ['よる、ねる 8じ', 1], ['おやつを たべる 3じ', 1], ['がっこうへ いく 8じ', 0], ['ゆうごはんの 6じ', 1], ['あさごはんの 7じ', 0], ['おふろに はいる 7じ', 1], ['がっこうの 1じかんめが はじまる 9じ', 0]]); return Q(`「${t}」は ごぜん？ ごご？`, { type: 'eq', s: 'ごぜん　ごご' }, { choices: ['ごぜん', 'ごご'], answer: a }, { hint: 'おひるの 12じより まえが ごぜんだよ。' }); },
-      () => { const [t, a, w] = pick([['1にちは なんじかん', 24, [12, 60, 10]], ['ごぜんは なんじかん', 12, [24, 10, 6]], ['ごごは なんじかん', 12, [24, 10, 6]], ['1じかんは なんぷん', 60, [100, 24, 30]], ['みじかい はりは、1にちに なんかい まわる', 2, [1, 12, 24]]]); return Q(`${t}かな？`, { type: 'clock', h: 12, m: 0 }, nums(a, w), { hint: 'ごぜんと ごごは、どちらも おなじ ながさだよ。' }); },
+      () => { const h = int(2, 11), k = int(1, 4), b = pick([true, false]), m = pick([0, 30, 15, 45]); return Q(`${time(h, m)}の ${k}じかん${b ? 'まえ' : 'あと'}は？`, { type: 'clocks', list: b ? [[null], [h, m]] : [[h, m], [null]] }, words(time(h + (b ? 12 - k : k), m), [time(h + (b ? k : 12 - k), m), time(h, m), time(h + (b ? 13 - k : k + 1), m)]), { hint: 'みじかい はりを うごかして みよう。' }); },
+      () => { const m = int(1, 11) * 5; return Q(`1じかん ${fun(m)}は なんぷんかな？`, TEXT, words(fun(60 + m), [fun(100 + m), fun(10 + m), fun(70 + m), fun(50 + m)]), { eq: `60 ＋ ${m} ＝ ?`, hint: '1じかんは 60ぷんだよ。' }); },
+      () => { const [t, a] = pick([['あさ、おきる 6じ', 0], ['よる、ねる 8じ', 1], ['おやつを たべる 3じ', 1], ['がっこうへ いく 8じ', 0], ['ゆうごはんの 6じ', 1], ['あさごはんの 7じ', 0], ['おふろに はいる 7じ', 1], ['がっこうの 1じかんめが はじまる 9じ', 0]]); return Q(`「${t}」は ごぜん？ ごご？`, TEXT, { choices: ['ごぜん', 'ごご'], answer: a }, { hint: 'おひるの 12じより まえが ごぜんだよ。' }); },
+      () => { const [t, a, w] = pick([['1にちは なんじかん', 24, [12, 60, 10]], ['ごぜんは なんじかん', 12, [24, 10, 6]], ['ごごは なんじかん', 12, [24, 10, 6]], ['1じかんは なんぷん', 60, [100, 24, 30]], ['みじかい はりは、1にちに なんかい まわる', 2, [1, 12, 24]]]); return Q(`${t}かな？`, TEXT, nums(a, w), { hint: 'ごぜんと ごごは、どちらも おなじ ながさだよ。' }); },
     ] },
     { id: 'g2u08', title: 'けいさんの くふう', icon: '🧩', mext: 'A(2)ア(ウ)(エ)・イ', area: A, make: [
       () => { const c = int(1, 9), b = 10 - c, a = int(11, 79); return Q('（ ）の なかを さきに けいさん しよう。', null, nums(a + 10, [a + b, a + 20, a + 9]), { formula: `${a} ＋ （${b} ＋ ${c}） ＝ ?`, hint: `${b}と ${c}で 10だね。` }); },
@@ -76,9 +76,9 @@
     ] },
     { id: 'g2u10', title: '九九の きまり', icon: '✨', mext: 'A(3)ア(ウ)(オ)・イ', area: A, make: [
       () => { const a = int(2, 9), b = int(2, 9); return Q('□に はいる かずは？', { type: 'array', r: a, c: b, e: '🔵' }, nums(a, [b === a ? a + 2 : b, a * b], { min: 1 }), { formula: `${a} × ${b} ＝ ${b} × □`, hint: 'かける じゅんばんを かえても、こたえは おなじだよ。' }); },
-      () => { const a = int(2, 9), b = int(2, 8); return Q(`${a} × ${b + 1}は、${a} × ${b}より いくつ おおきい？`, { type: 'eq', s: `${a} × ${b} → ${a} × ${b + 1}` }, nums(a, [b, b + 1, 1, a * b], { min: 1 }), { eq: `${a} × ${b} ＋ □ ＝ ${a} × ${b + 1}`, hint: `${a}のだんは、${a}ずつ ふえるよ。` }); },
+      () => { const a = int(2, 9), b = int(2, 8); return Q(`${a} × ${b + 1}は、${a} × ${b}より いくつ おおきい？`, TEXT, nums(a, [b, b + 1, 1, a * b], { min: 1 }), { eq: `${a} × ${b} ＋ □ ＝ ${a} × ${b + 1}`, hint: `${a}のだんは、${a}ずつ ふえるよ。` }); },
       () => { const a = int(2, 9), b = int(10, 12); return Q('九九の つづき。いくつかな？', null, nums(a * b, [a * 9, a * (b + 1), a * (b - 1)]), { formula: pick([true, false]) ? `${a} × ${b} ＝ ?` : `${b} × ${a} ＝ ?`, hint: `${a} × 9 ＝ ${a * 9}。そこから ${a}ずつ ふやそう。` }); },
-      () => { const n = pick([12, 16, 18, 24, 36, 8, 6, 20, 30, 15, 14, 21, 28, 32, 35, 40, 42, 45, 48, 54, 56, 63, 72]), all = []; for (let a = 2; a < 10; a++) for (let b = 2; b < 10; b++) all.push([a, b]); const [x, y] = pick(all.filter(([a, b]) => a * b === n)), bad = some(all.filter(([a, b]) => a * b !== n && Math.abs(a * b - n) < 9), 3).map((p) => p.join(' × ')); return Q(`こたえが ${n}に なる 九九は どれ？`, { type: 'eq', s: `□ × □ ＝ ${n}` }, words(`${x} × ${y}`, bad), { eq: `${x} × ${y} ＝ ${n}`, hint: 'ひとつずつ けいさん して みよう。' }); },
+      () => { const n = pick([12, 16, 18, 24, 36, 8, 6, 20, 30, 15, 14, 21, 28, 32, 35, 40, 42, 45, 48, 54, 56, 63, 72]), all = []; for (let a = 2; a < 10; a++) for (let b = 2; b < 10; b++) all.push([a, b]); const [x, y] = pick(all.filter(([a, b]) => a * b === n)), bad = some(all.filter(([a, b]) => a * b !== n && Math.abs(a * b - n) < 9), 3).map((p) => p.join(' × ')); return Q(`こたえが ${n}に なる 九九は どれ？`, TEXT, words(`${x} × ${y}`, bad), { eq: `${x} × ${y} ＝ ${n}`, hint: 'ひとつずつ けいさん して みよう。' }); },
     ] },
     { id: 'g2u11', title: 'さんかくけいと しかくけい', icon: '🔺', mext: 'B(1)ア(ア)(イ)', area: B, make: [
       () => { const list = shuffle([poly(pick(['tri', 'tri2', 'rtri', 'equi', 'iso'])), poly(pick(['square', 'rect', 'quad', 'para'])), poly('open'), poly(pick(['curve', 'circ', 'penta']))]); return Q('さんかくけいは どれかな？', { type: 'polys', list, tap: true }, tap(list.findIndex((x) => /tri|equi|iso/.test(x.k))), { hint: 'まっすぐな せん 3ぼんで、ぴったり かこまれた かたちだよ。' }); },

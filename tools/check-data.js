@@ -15,6 +15,12 @@ for (const [g, units] of Object.entries(S.grades)) {
       try {
         q = mk(); total++; const html = V.render(q.visual);
         if (/undefined|NaN|null|Infinity/.test(html + q.text + q.hint + (q.choices || '') + (q.formula || '') + (q.eq || ''))) err('表示に undefined など');
+        if (q.visual.type === 'eq' && !q.big) { // 絵の欄が、問題文の繰り返しや「?」だけになっていないか
+          const s = q.visual.s.replace(/<[^>]+>/g, ' '), txt = q.text.replace(/<[^>]+>/g, ' ');
+          if (/^[?□\s　]*$/.test(s)) err('絵の欄が ?だけ');
+          else if (!/[＝□]/.test(s) && !/くらいの すうじ|カード/.test(txt) && (s.match(/[\d.]+/g) || ['']).every((n) => txt.includes(n))) err('絵の欄が 問題文の繰り返し');
+          if (txt.length > 34 && !/カード/.test(txt)) err('長い文章題に 字だけの絵');
+        }
         const size = q.choices ? q.choices.length : (html.match(/data-pick=/g) || []).length;
         if (!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < size)) err('答えが無い');
         if (q.choices && new Set(q.choices.map(String)).size !== size) err('選択肢が重複');

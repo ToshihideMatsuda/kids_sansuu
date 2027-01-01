@@ -24,6 +24,7 @@
   }
   // q: {formula: 見せる式, eq: 正解のあとに見せる式, hint}。 visual を null にすると式を大きく出す
   const Q = (text, visual, ans, more = {}) => ({ text, visual: visual || { type: 'eq', s: more.formula }, big: !visual, ...ans, ...more });
+  const TEXT = { type: 'text' }; // 絵の欄を使わず、問題文だけを大きく見せる（数字の繰り返しや「?」だけの絵は出さない）
   const tap = (answer) => ({ answer });
 
   const fr = (n, d) => `<span class="fr"><i>${n}</i><i>${d}</i></span>`;
@@ -57,5 +58,5 @@
     }
     return out;
   }
-  root.GEN = Object.assign(G, { int, pick, shuffle, some, until, nums, words, Q, tap, fr, fun, time, sign, set, blanks, right });
+  root.GEN = Object.assign(G, { int, pick, shuffle, some, until, nums, words, Q, TEXT, tap, fr, fun, time, sign, set, blanks, right });
 })(globalThis);

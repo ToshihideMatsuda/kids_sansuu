@@ -122,7 +122,7 @@
       const q = set[k], u = q.unit;
       const input = GEN.blanks(q), opts = input ? null : q.choices, long = opts ? Math.max(...opts.map((c) => [...c.replace(/<[^>]+>/g, '')].reduce((w, x) => w + (x > '\u2fff' ? 1.7 : 1), 0))) : 0;
       const my = screen('quiz', `<header><button class="round" id="home" aria-label="ほしの ちずへ">${ICON.home}</button><div class="steps" aria-label="${set.length}もんちゅう ${k + 1}もんめ">${set.map((_, j) => `<i class="${j < k ? 'on' : j === k ? 'now' : ''}">${ICON.star}</i>`).join('')}</div>${units.length > 1 ? `<span class="tag">${u.icon} ${u.title}</span>` : ''}${counter()}</header>
-        <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper"><div class="ask"><h2>${q.text}</h2></div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
+        <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper ${q.visual.type === 'text' ? 'textonly' : ''}"><div class="ask"><h2 class="${q.text.replace(/<[^>]+>/g, '').length > 54 ? 'long' : ''}">${q.text}</h2></div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
         ${opts ? `<div class="choices ${opts.some((c) => c.includes('fr"')) ? 'mid' : long > 12 ? 'two' : long > 6 ? 'wide' : long > 4 ? 'mid' : ''}">${opts.map((c, j) => `<button data-pick="${j}" ${V.names[c] ? `aria-label="${V.names[c]}"` : ''}>${c}</button>`).join('')}</div>` : ''}${input ? answerBox(input, u.dot) : ''}${luna(input ? 'すうじを いれて、「こたえる」を おしてね！' : opts ? 'どれかな？' : 'えを タッチしてね！')}</div>`);
       fit(); let misses = 0, solved = false, n = 0;
       on('#home', () => { Sound.sfx.tap(); home(); });

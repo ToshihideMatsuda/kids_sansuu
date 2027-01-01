@@ -83,6 +83,7 @@
 
     /* ---- 2・3年生 ---- */
     eq: (v) => { const n = [...v.s.replace(/<[^>]+>/g, '')].reduce((w, c) => w + (c > '\u2fff' || /[×÷□→−]/.test(c) ? 1.7 : 1), 1); return `<div class="eq" style="--n:${Math.max(n, 8)}">${v.s.replace(/[＋−×÷＝＞＜]/g, '<b class="op">$&</b>').replace(/[?□]/, '<mark>$&</mark>')}</div>`; },
+    text: () => '',
     column: (v) => `<div class="column"><span>${v.a}</span><span><b>${v.op}</b>${v.b}</span><hr><span>?</span></div>`,
     chips: (v) => `<div class="chips">${v.list.filter((x) => x[1]).map(([l, n], i) => `<div class="k${i % 4}">${range(n).map((k) => `<b class="pop" ${d(k + i * 2, 40)} data-len="${String(l).length}">${l}</b>`).join('')}</div>`).join('')}</div>`,
     ruler: (v) => `<svg class="longsvg" viewBox="-20 0 1280 260" role="img" aria-label="ものさし"><rect x="0" y="20" width="${v.mm * 10}" height="60" rx="8" fill="#ff8a7a"/><line x1="${v.mm * 10}" y1="20" x2="${v.mm * 10}" y2="190" stroke="#e8505b" stroke-width="3" stroke-dasharray="8 6"/><rect x="-12" y="100" width="1264" height="150" rx="10" fill="#ffe9a8" stroke="#d9a53c" stroke-width="4"/>${range(121).map((i) => `<line x1="${i * 10}" x2="${i * 10}" y1="100" y2="${i % 10 ? i % 5 ? 135 : 150 : 168}" stroke="#26315a" stroke-width="${i % 10 ? 2 : 4}"/>${i % 10 ? '' : `<text x="${i * 10}" y="222" font-size="46" text-anchor="middle" fill="#26315a">${i / 10}</text>`}`).join('')}</svg>`,
