@@ -1,8 +1,8 @@
 :root{--night:#16245c;--deep:#0e1842;--paper:#fff8e8;--ink:#26315a;--gold:#ffc93c;--coral:#ff7a6b;--sky:#5bb8ff;--mint:#4ccb9f;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:linear-gradient(#16245c,#3b3f97 62%,#7a63b8);color:var(--ink);font:500 20px/1.5 "Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN","Zen Maru Gothic","Kosugi Maru","Hiragino Sans",sans-serif;color-scheme:light;word-break:keep-all;overflow-wrap:anywhere;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
+body{background:linear-gradient(#16245c,#3b3f97 62%,#7a63b8);color:var(--ink);font:500 20px/1.5 "Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN","Zen Maru Gothic","Kosugi Maru","Hiragino Sans",sans-serif;color-scheme:light;word-break:keep-all;overflow-wrap:anywhere;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:pan-x pan-y}
 button:focus-visible{outline:5px solid var(--sky);outline-offset:3px}
 h1,h2,h3,p{margin:0}svg{display:block}[hidden]{display:none!important}
 #sky,#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}#fx{z-index:20}

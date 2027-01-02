@@ -31,6 +31,12 @@
   const isDone = (u) => isClear(u) && spDone(u).every(Boolean);
   const blocker = (g) => (free ? undefined : Object.keys(S.grades).map(Number).find((x) => x < g && !S.grades[x].every(isDone)));
 
+  /* ---- 画面の拡大・縮小を止める ---- */
+  // iPad の Safari は viewport の指定だけでは止まらないので、2本指の操作も止める。ctrlKey 付きの wheel はトラックパッドのつまむ操作
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+
   /* ---- 共通部品 ---- */
   let run = 0, grade = 1; // run: 画面が変わったら古い処理を止めるための番号
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
