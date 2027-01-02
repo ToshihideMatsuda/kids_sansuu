@@ -6,6 +6,7 @@
     home: '<svg viewBox="0 0 24 24"><path d="M12 3 2.5 11.5h3V20h5v-5.5h3V20h5v-8.5h3z"/></svg>',
     play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
     voice: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="wave" d="M15 8.5a4.5 4.5 0 0 1 0 7M17.5 5.5a8.5 8.5 0 0 1 0 13"/><path class="cut" d="m15.5 9 6 6m0-6-6 6"/></svg>',
+    read: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="wave" d="M15.5 8.5a4.5 4.5 0 0 1 0 7M18 5.5a8.5 8.5 0 0 1 0 13"/></svg>', // 問題文を読むスピーカー
     rub: '<svg viewBox="0 0 24 24"><path d="M14.6 3.6a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L11.800 18H7.200l-3.600-3.600a2 2 0 0 1 0-2.800z" fill="#ff9db0"/><path d="m9 9.200 5.800 5.800-3 3H7.200l-3.600-3.600a2 2 0 0 1 0-2.800z" fill="#fff" stroke="#8fa0d8" stroke-width="1.200"/><path d="M4 21h16" stroke="#8fa0d8" stroke-width="1.800" stroke-linecap="round"/></svg>',
     star: '<svg class="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.2 4.9 1.3 7L12 17.9 5.9 21.3l1.3-7L2 9.4l7-.9z"/></svg>',
   };
@@ -60,7 +61,26 @@
   const five = (u, now) => Array.from({ length: SET }, (_, i) => `<i class="${i < got(u) ? 'on' : ''} ${i === now ? 'now' : ''}">${ICON.star}</i>`).join('');
   const three = (u, now, cls = '') => spDone(u).map((on, i) => kira(on, `${i + SET === now ? 'now' : ''} ${cls}`, i)).join('');
   const kira = (on, cls = '', i = 0) => `<i class="kira ${on ? 'on' : ''} ${cls}" style="--d:${i * 200}ms">${ICON.star}</i>`; // スペシャルのキラキラの星
-  function screen(name, html) { run++; Sound.stop(); fx.replaceChildren(); app.className = name; document.body.classList.toggle('free', free); app.innerHTML = html; app.scrollTop = 0; voiceButton(); paintSky(); return run; }
+  // 問題文の読み上げ（端末の読み上げ）。自動では読まず、スピーカーを押したときだけ。画面が変わったら止める
+  const stopReading = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  const readAloud = (text) => {
+    if (!('speechSynthesis' in window)) return;
+    stopReading();
+    const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, '').trim()); u.lang = 'ja-JP'; u.rate = 0.85;
+    speechSynthesis.speak(u);
+  };
+  // 画面を消さない（iPad の自動ロックで暗くならないように）。画面にふれたとき・戻ったときに取り直す
+  let wake = null, asking = false;
+  const keepAwake = async () => {
+    if (wake || asking || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+    asking = true;
+    try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch {} finally { asking = false; }
+  };
+  document.addEventListener('pointerdown', keepAwake);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopReading(); keepAwake(); });
+  keepAwake();
+
+  function screen(name, html) { run++; Sound.stop(); stopReading(); fx.replaceChildren(); app.className = name; document.body.classList.toggle('free', free); app.innerHTML = html; app.scrollTop = 0; voiceButton(); paintSky(); return run; }
   function voiceButton() { // ルナの声のオン・オフ。どの画面でも上に出しておく
     const b = document.createElement('button'), draw = () => { b.setAttribute('aria-checked', Sound.voiceOn); b.innerHTML = `${ICON.voice}<span>こえ</span>`; const v = $('video', app); if (v) v.muted = !Sound.voiceOn; };
     b.className = 'voice'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'あんないの こえ');
@@ -188,10 +208,11 @@
       const q = set[k], u = q.unit, sp = q.sp, slot = q.slot, last = one && !sp && set[k + 1]?.sp;
       const input = GEN.blanks(q), opts = input ? null : q.choices, long = opts ? Math.max(...opts.map((c) => [...c.replace(/<[^>]+>/g, '')].reduce((w, x) => w + (x > '\u2fff' ? 1.7 : 1), 0))) : 0;
       const my = screen(sp ? 'quiz special' : 'quiz', `<header><button class="round" id="home" aria-label="ほしの ちずへ">${ICON.home}</button><div class="steps" aria-label="${set.length}もんちゅう ${k + 1}もんめ">${five(u, slot)}${seen(u) ? three(u, slot) : ''}</div>${sp ? `<span class="tag">スペシャル</span>` : timed ? `<span class="tag" id="timer">${badge()}</span>` : units.length > 1 ? `<span class="tag">${u.icon} ${u.title}　${k + 1}/${set.length}</span>` : ''}${counter()}</header>
-        <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper ${q.visual.type === 'text' ? 'textonly' : ''}"><div class="ask"><h2 class="${q.text.replace(/<[^>]+>/g, '').length > 54 ? 'long' : ''}">${K(q.text)}</h2></div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
+        <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper ${q.visual.type === 'text' ? 'textonly' : ''}"><div class="ask"><h2 class="${q.text.replace(/<[^>]+>/g, '').length > 54 ? 'long' : ''}">${K(q.text)}</h2>${'speechSynthesis' in window ? `<button class="read" id="read" aria-label="もんだいを よむ">${ICON.read}<span>よむ</span></button>` : ''}</div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
         ${opts ? `<div class="choices ${opts.some((c) => c.includes('fr"')) ? 'mid' : long > 12 ? 'two' : long > 6 ? 'wide' : long > 4 ? 'mid' : ''}">${opts.map((c, j) => `<button data-pick="${j}" ${V.names[c] ? `aria-label="${V.names[c]}"` : ''}>${c}</button>`).join('')}</div>` : ''}${input ? answerBox(input, u.dot) : ''}${luna(input ? 'すうじを いれて、「こたえる」を おしてね！' : opts ? 'どれかな？' : 'えを タッチしてね！')}</div>`);
       fit(); let misses = 0, solved = false, n = 0;
       on('#home', () => { Sound.sfx.tap(); home(); });
+      on('#read', () => { Sound.sfx.tap(); readAloud(q.text); });
       // 紙の上は、いつでもペン。絵に初めて印を付けたときは、数える音も鳴らす
       pen($('.paper', app), (el) => { if (solved || el.dataset.n) return; el.dataset.n = ++n; Sound.sfx.count(n); }, () => { n = 0; $$('[data-n]', app).forEach((el) => delete el.dataset.n); });
       const wrong = async () => {
