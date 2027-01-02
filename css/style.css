@@ -274,3 +274,21 @@ body.free:after{content:"";position:fixed;inset:0;border:5px solid #4ccb9f;point
 .digits b{display:block;font-size:min(38cqh,118px);line-height:1.1;color:#1d2a66}
 .digits .dg.on{border:12px solid var(--coral);background:#fff4e8;box-shadow:0 0 0 6px #ffffff88}
 .digits .dg.on small{color:var(--coral)}
+
+/* きょうの ぶん: 何問やるか、進みぐあい（1列が6問）、できたこと、来た日 */
+.pill.day{min-height:72px;font-size:24px;background:var(--gold);color:#5a3200;box-shadow:0 5px 0 #d9952a}
+.pips{display:grid;grid-template-columns:repeat(6,auto);gap:8px;justify-content:center;align-items:center}.pips i{width:26px;height:26px;border-radius:50%;background:#0e184255;border:3px solid #aab8f2}.pips .now{border-color:#fff}.pips .on{background:var(--gold);border-color:var(--gold)}
+.medal .pips{margin:14px 0 4px}.medal .pips i{background:#e6eaf7;border-color:#c9d2f0}.medal .pips .on{background:var(--gold);border-color:#e0a82e}
+.amounts,.two{display:flex;gap:16px;justify-content:center;margin-top:20px}.amounts button,.two button{min-width:136px;padding:14px 12px;border-radius:28px;background:#fff;border:5px solid transparent;box-shadow:0 6px 0 #b9c5ee;font-size:20px;font-weight:700}.amounts b{display:block;font-size:52px;line-height:1.1}.amounts small{display:block;font-size:16px;font-weight:500}.amounts [aria-checked=true]{border-color:var(--gold);background:#fff6d8}
+.two button{min-width:210px;padding:22px 16px}.two span{display:block;font-size:76px;line-height:1.2}.two b{font-size:24px}
+.did{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;text-align:left}.did li{display:flex;align-items:center;gap:12px;background:#ffe9ae;border-radius:20px;padding:10px 18px;font-size:22px;font-weight:700;line-height:1.4}.did span{font-size:30px;flex:none}
+.tohome{margin-top:12px;max-width:560px;background:#e3f0ff;border-radius:18px;padding:10px 16px;font-size:15px;line-height:1.6;text-align:left;font-family:"Hiragino Sans",sans-serif}.medal .tohome b{display:block;font-size:13px}
+.week{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:18px;font-size:16px}.week span{margin-right:4px}.week i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e6eaf7;font-weight:700;font-size:15px}.week .now{outline:3px solid #5bb8ff;outline-offset:1px}.week .on{background:var(--gold);color:#5a3200}
+.today .medal{padding:28px 36px}.today .medal .btns{margin-top:18px}
+.bubble .good{display:block;color:#b23c12;text-wrap:balance}.bubble small{display:block;font-size:.8em;opacity:.8}.bubble.cheered{animation:bump .5s;box-shadow:0 0 0 5px var(--gold),0 5px 0 #0e184233}
+.appear.cheer .luna{display:block;width:150px;height:200px;margin:0 auto}.appear.cheer b{max-width:620px;font-size:36px;text-wrap:balance;word-break:keep-all}
+@media (max-width:600px){.pips{gap:5px}.pips i{width:20px;height:20px}.pill.day{min-height:56px;font-size:18px;padding:0 14px}.amounts{gap:8px}.amounts button{min-width:92px;padding:10px 6px;font-size:17px}.amounts b{font-size:40px}.amounts small{font-size:13px}.two{gap:10px}.two button{min-width:140px;padding:14px 8px}.two span{font-size:56px}.two b{font-size:18px}.did{gap:7px;margin-top:10px}.did li{font-size:17px;padding:8px 12px;gap:8px}.did span{font-size:24px}.tohome{font-size:13px}.week{gap:5px;font-size:13px;margin-top:12px}.week i{width:30px;height:30px}.today .medal{padding:18px 14px}.today .medal .btns{margin-top:12px}.appear.cheer .luna{width:96px;height:130px}.appear.cheer b{font-size:24px}}
+/* 低い画面でも、ボタンまで届くようにする */
+#app.today{overflow-y:auto;align-items:safe center;justify-content:safe center}
+@media (orientation:landscape) and (max-height:760px){.today .medal{padding:18px 30px}.today .medal h2{font-size:34px}.did{margin-top:10px;gap:7px}.did li{padding:6px 16px;font-size:20px}.tohome{margin-top:8px;padding:7px 14px}.week{margin-top:10px}.result.today .medal>.big{min-height:68px;margin-top:10px}.today .medal .btns{margin-top:12px}}
+@media (max-width:600px){.home .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.tools .pill{padding:0 6px}.tools .pill.toys{white-space:normal;word-break:keep-all;font-size:15px;line-height:1.25}.today .medal h2{font-size:24px}.result.today .medal>.big{min-height:60px;margin-top:12px}.today .guide .luna{width:70px;height:96px}.today .bubble{padding:10px 14px}}

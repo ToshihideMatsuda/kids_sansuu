@@ -65,6 +65,7 @@ check() { # 取り込む中身を、別の場所に取り出して点検する�
   local dir f pids="" p ok=1 n
   dir="$(mktemp -d)"; git archive "$1" js tools index.html | tar -x -C "$dir"
   for f in "$dir"/js/*.js "$dir"/js/data/*.js "$dir"/tools/*.js; do node --check "$f" || ok=0; done
+  [ ! -f "$dir/tools/check-day.js" ] || node "$dir/tools/check-day.js" > "$dir/day" 2>&1 || { tail -5 "$dir/day"; ok=0; }
   for n in 1 2 3; do node "$dir/tools/check-data.js" 170 > "$dir/log$n" 2>&1 & pids="$pids $!"; done # 合わせて1つの型に約500問
   for p in $pids; do wait "$p" || ok=0; done
   for n in 1 2 3; do grep -q '問を作って点検: 問題なし' "$dir/log$n" || { sed -n '/問を作って点検/,$p' "$dir/log$n"; tail -3 "$dir/log$n" | cut -c1-300; ok=0; }; done
