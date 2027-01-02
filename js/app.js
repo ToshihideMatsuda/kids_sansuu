@@ -152,13 +152,17 @@
   function quiz(units) {
     trial(true);
     const one = units.length === 1 ? units[0] : null, full = one && isClear(one) && spDone(one).every(Boolean), from = one && !full ? got(one) : 0;
-    const set = from < SET ? GEN.set(units, SET - from, P.recent).map((q, i) => ({ ...q, slot: one ? from + i : -1 })) : [];
+    // 問題の順番と星の印をそろえる。問題ごとに、埋まる星の位置を開始時に決めておく（途中で正解数が変わっても、印がずれない）
+    const nth = {}, set = from < SET ? GEN.set(units, SET - from, P.recent).map((q, i) => {
+      const id = q.unit.id; nth[id] = (nth[id] ?? got(q.unit) - 1) + 1;
+      return { ...q, slot: one ? from + i : nth[id] < SET ? nth[id] : -1 };
+    }) : [];
     if (one) set.push(...spSet(one, [0, 1, 2].filter((t) => full || !spDone(one)[t])));
     const won = [0, 0]; save(); // この回で新しく取った星（ふつう、スペシャル）
     let k = 0; Sound.bgm('play'); ask(); if (set[0].sp) appear();
 
     function ask() {
-      const q = set[k], u = q.unit, sp = q.sp, slot = one ? q.slot : isClear(u) ? -1 : got(u), last = one && !sp && set[k + 1]?.sp;
+      const q = set[k], u = q.unit, sp = q.sp, slot = q.slot, last = one && !sp && set[k + 1]?.sp;
       const input = GEN.blanks(q), opts = input ? null : q.choices, long = opts ? Math.max(...opts.map((c) => [...c.replace(/<[^>]+>/g, '')].reduce((w, x) => w + (x > '\u2fff' ? 1.7 : 1), 0))) : 0;
       const my = screen(sp ? 'quiz special' : 'quiz', `<header><button class="round" id="home" aria-label="ほしの ちずへ">${ICON.home}</button><div class="steps" aria-label="${set.length}もんちゅう ${k + 1}もんめ">${five(u, slot)}${isClear(u) ? three(u, slot) : ''}</div>${sp ? `<span class="tag">スペシャル</span>` : units.length > 1 ? `<span class="tag">${u.icon} ${u.title}　${k + 1}/${set.length}</span>` : ''}${counter()}</header>
         <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper ${q.visual.type === 'text' ? 'textonly' : ''}"><div class="ask"><h2 class="${q.text.replace(/<[^>]+>/g, '').length > 54 ? 'long' : ''}">${K(q.text)}</h2></div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
