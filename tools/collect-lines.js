@@ -7,4 +7,6 @@ for (const [k, v] of Object.entries(S.lines)) put('sys-' + k, v.say);
 for (const units of Object.values(S.grades)) for (const u of units) {
   (u.scenes || []).forEach((s, i) => put(`${u.id}-s${i + 1}`, s.say));
 }
+// 助詞の「は」を「ハ」と読んでしまった文は、録音の台本だけ「わ」と書く
+out['g1u05-s3'] = out['g1u05-s3'].replace('いちは、', 'いちわ、');
 process.stdout.write(JSON.stringify(out, null, 1));

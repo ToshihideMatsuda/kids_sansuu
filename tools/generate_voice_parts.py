@@ -2,6 +2,7 @@
 
   .tools/Irodori-TTS/.venv/bin/python tools/generate_voice_parts.py             # まだ無い部品だけ
   .tools/Irodori-TTS/.venv/bin/python tools/generate_voice_parts.py --limit 8   # 試しに少しだけ
+  .tools/Irodori-TTS/.venv/bin/python tools/generate_voice_parts.py --only かずは てんは   # 録り直し（上書き）
 
 部品の一覧（ファイル名 → 読ませる文）は tools/collect-parts.js が作る。
 作ったあとに js/data/voice-parts.js（今ある部品の一覧）を書き直す。
@@ -30,10 +31,11 @@ def main():
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--only", nargs="*", default=[])
     a = ap.parse_args()
-    items = json.loads(subprocess.check_output(["node", str(ROOT / "tools/collect-parts.js")]))
+    items = json.loads(subprocess.check_output(["node", str(ROOT / "tools/collect-parts.js"), *a.only]))
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [f for f in items if not (OUT / f).exists()]
+    todo = [f for f in items if a.only or not (OUT / f).exists()]
     if a.limit:
         todo = todo[: a.limit]
     print(f"{len(todo)} / {len(items)} parts to generate", flush=True)

@@ -6,6 +6,7 @@
 #   tools/mac.sh voice               まだ無い（文が変わった）録音だけを作る（Irodori-TTS。時間がかかる）
 #   tools/mac.sh parts [--limit N]   問題文の声の部品（切れ端と数字）のうち、まだ無いものだけを作る
 #   tools/mac.sh install 端末名      ios/ のアプリを作って、つながっている iPhone / iPad に入れる（端末名は一部だけでよい）
+#   tools/mac.sh wa                  助詞の「は」を「ハ」と読んでいる録音だけを録り直す（上書き）
 # ブランチを省くと、master にまだ入っていない origin/claude/* のうち一番新しいものを使う。
 # 新しい作業ができたら、ここに関数を足して一番下の case に並べる。macOS の bash 3.2 で動く書き方にする。
 set -euo pipefail
@@ -124,6 +125,15 @@ do_install() { # 同じアプリが入っていれば上書きになる（学習
   say "使える期限（署名の期限。過ぎたら入れ直す）: $(security cms -D -i "$app/embedded.mobileprovision" 2>/dev/null | plutil -extract ExpirationDate raw -o - -)"
 }
 
+WA_SURE='かずは てんは よこは ぷんは はりは めんは ひは はこは ますは みずは おゆは どは しょうは こは かどは ごごは かは せんは
+  きんはかの きんはすいの すいはかの すいはきんの すいはげつの すいはもくの もくはきんの もくはげつの すいえいはやきゅうの'
+WA_MAYBE='は あおは そのほかは へんは かはげつの かはもくの きんはげつの きんはもくの'
+do_wa() { # 「は」を「わ」と書いて録り直す。部品と、説明アニメの1本（g1u05-s3。台本が変わったので voice で作られる）
+  # shellcheck disable=SC2086
+  do_parts --only $WA_SURE $WA_MAYBE "$@"
+  do_voice
+}
+
 do_publish() {
   local t; need_clean; need_noreply; git fetch -q origin; t="$(target "${1:-}")"
   [ "$t" != origin/master ] || die '取り込み待ちのブランチは無い'
@@ -143,5 +153,6 @@ case "${1:-status}" in
   voice) shift; do_voice "$@" ;;
   parts) shift; do_parts "$@" ;;
   install) do_install "${2:-}" ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  wa) shift; do_wa "$@" ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac
