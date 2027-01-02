@@ -163,12 +163,28 @@
       const my = screen(sp ? 'quiz special' : 'quiz', `<header><button class="round" id="home" aria-label="ほしの ちずへ">${ICON.home}</button><div class="steps" aria-label="${set.length}もんちゅう ${k + 1}もんめ">${five(u, slot)}${isClear(u) ? three(u, slot) : ''}</div>${sp ? `<span class="tag">スペシャル</span>` : units.length > 1 ? `<span class="tag">${u.icon} ${u.title}　${k + 1}/${set.length}</span>` : ''}${counter()}</header>
         <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper ${q.visual.type === 'text' ? 'textonly' : ''}"><div class="ask"><h2 class="${q.text.replace(/<[^>]+>/g, '').length > 54 ? 'long' : ''}">${K(q.text)}</h2></div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
         ${opts ? `<div class="choices ${opts.some((c) => c.includes('fr"')) ? 'mid' : long > 12 ? 'two' : long > 6 ? 'wide' : long > 4 ? 'mid' : ''}">${opts.map((c, j) => `<button data-pick="${j}" ${V.names[c] ? `aria-label="${V.names[c]}"` : ''}>${c}</button>`).join('')}</div>` : ''}${input ? answerBox(input, u.dot) : ''}${luna(input ? 'すうじを いれて、「こたえる」を おしてね！' : opts ? 'どれかな？' : 'えを タッチしてね！')}</div>`);
-      fit(); let misses = 0, solved = false, n = 0;
+      fit(); let misses = 0, solved = false, n = 0; // 通常の問題は1回だけ答える。スペシャルは、まちがえても答え直せる
       on('#home', () => { Sound.sfx.tap(); home(); });
       // 紙の上は、いつでもペン。絵に初めて印を付けたときは、数える音も鳴らす
       pen($('.paper', app), (el) => { if (solved || el.dataset.n) return; el.dataset.n = ++n; Sound.sfx.count(n); }, () => { n = 0; $$('[data-n]', app).forEach((el) => delete el.dataset.n); });
+      const next = () => { // 「つぎへ」を出す。問題の最後なら「できた！」
+        $('.play', app).insertAdjacentHTML('beforeend', `<button class="big go onward" id="next">${k + 1 < set.length ? 'つぎへ' : 'できた！'}${ICON.play}</button>`);
+        on('#next', () => { Sound.sfx.tap(); ++k < set.length ? ask() : clear(units, won); });
+      };
+      // 正しい答えを、絵・式・選択肢・入力欄に出す
+      const showAnswer = () => {
+        reveal(q);
+        if (opts) $$('[data-pick]', app)[q.answer]?.classList.add('right');
+        if (input) $$('.field', app).forEach((f, i) => { f.textContent = input.parts.filter((p) => p.n)[i].n; f.classList.add('right'); });
+      };
       const wrong = async () => {
-        misses++; Sound.sfx.oops(); await wait(350); if (run !== my || solved) return;
+        misses++; if (!sp) solved = true; // 通常は1回だけ。すぐに答えを止める
+        Sound.sfx.oops(); await wait(350); if (run !== my || (sp && solved)) return;
+        if (!sp) { // 答えを見せて、「また挑戦してね」と伝えて、次へ進む
+          $$('[data-pick]', app).forEach((el) => { el.disabled = true; }); showAnswer();
+          line('tryagain', { mood: 'think' }); next(); // 吹き出しは録音の文（S.lines.tryagain）で出す
+          return;
+        }
         if (await line(misses % 2 ? 'oops1' : 'oops2', { mood: 'think' }) && run === my && !solved) $('.bubble', app).innerHTML = K(input && misses >= 3 ? 'うすい すうじが こたえだよ。おなじ すうじを いれて みよう。' : q.hint);
       };
       const correct = async (b) => {
@@ -186,8 +202,7 @@
           $('.bubble', app).innerHTML = 'ほしが 5つ そろったね！';
           appear(); await wait(1700); if (run !== my) return;
         }
-        $('.play', app).insertAdjacentHTML('beforeend', `<button class="big go onward" id="next">${k + 1 < set.length ? 'つぎへ' : 'できた！'}${ICON.play}</button>`);
-        on('#next', () => { Sound.sfx.tap(); ++k < set.length ? ask() : clear(units, won); });
+        next();
       };
       on('[data-pick]', (_, b) => {
         if (solved || b.disabled) return;
@@ -196,7 +211,8 @@
       });
       if (input) typing(input, () => solved, (ok) => {
         const box = $('.answer', app); if (ok) return correct(box);
-        box.classList.remove('miss'); void box.offsetWidth; box.classList.add('miss'); wrong(); return misses >= 3; // 3回まちがえたら、うすく答えを見せる
+        box.classList.remove('miss'); void box.offsetWidth; box.classList.add('miss');
+        wrong(); return misses >= 3; // スペシャルで3回まちがえたら、うすく答えを見せる
       });
     }
   }
@@ -255,6 +271,7 @@
     }));
     go.addEventListener('click', () => {
       if (isSolved()) return; const ok = GEN.right(b, val), show = submit(ok) === true; if (ok) { go.disabled = true; return; }
+      if (isSolved()) { go.disabled = true; return; } // 通常の問題は1回だけ。入れた数を残す
       val.fill(''); cur = 0; if (show) fields.forEach((f, i) => { f.dataset.ghost = want[i]; }); draw();
     });
     draw();
@@ -358,7 +375,7 @@
       <h3>パスコード</h3><div class="links"><button class="pill" id="setpass">${pass.h ? 'パスコードを変える' : 'パスコードを決める'}</button>${pass.h ? '<button class="pill" id="nopass">パスコードをやめる</button>' : ''}</div>
       <h3>学習状況</h3>${Object.keys(S.grades).map(table).join('')}
       <p>「スペシャル」は、単元の理解を確かめる少し難しい3種類の問題のうち、まちがい1回以内で解けた種類の数です。単元の5問のあとに続けて出ます。スペシャルの全部の数は、いま挑戦できる単元の分だけです。星は1つの単元に5つと3つまでで、同じ単元を何度解いても増えません。「正解した数」は、練習した分も数えます。</p>
-      <p>2年生から上は、前の学年までの全部の単元で、ふつうの星5つとスペシャルの星3つがそろうと開きます。スペシャルは、まちがい1回以内で解けるまで何度でも挑戦できます。地図の画面の「保護者モード」を入れると、全学年の問題を試せます。保護者モードの間は、星も正解した数も記録しません。画面を読みこみ直すと切れます。</p>
+      <p>2年生から上は、前の学年までの全部の単元で、ふつうの星5つとスペシャルの星3つがそろうと開きます。通常の問題は1回だけ答えます。まちがえたときは、正しい答えを見て次の問題へ進みます。スペシャルは、まちがえても何度でも答え直せます。地図の画面の「保護者モード」を入れると、全学年の問題を試せます。保護者モードの間は、星も正解した数も記録しません。画面を読みこみ直すと切れます。</p>
       <p>単元は「小学校学習指導要領（平成29年告示）解説 算数編」（文部科学省）をもとに構成した独自教材です。問題は毎回自動で作られます。文部科学省の認定・監修を受けたものではありません。</p>
       <p>記録はこの端末のブラウザの中だけに保存されます。</p><p>バージョン ${VERSION}</p><button class="pill danger" id="reset">記録をすべて消す</button></div>`);
     on('#back', () => home());
