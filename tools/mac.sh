@@ -5,6 +5,7 @@
 #   tools/mac.sh publish [ブランチ]  点検してから master に取り込み、タグと一緒に送る（公開サイトが変わる）
 #   tools/mac.sh voice               まだ無い（文が変わった）録音だけを作る（Irodori-TTS。時間がかかる）
 #   tools/mac.sh parts [--limit N]   問題文の声の部品（切れ端と数字）のうち、まだ無いものだけを作る
+#   tools/mac.sh install 端末名      ios/ のアプリを作って、つながっている iPhone / iPad に入れる（端末名は一部だけでよい）
 # ブランチを省くと、master にまだ入っていない origin/claude/* のうち一番新しいものを使う。
 # 新しい作業ができたら、ここに関数を足して一番下の case に並べる。macOS の bash 3.2 で動く書き方にする。
 set -euo pipefail
@@ -99,6 +100,30 @@ do_parts() { # 問題文の声の部品（ことばの切れ端と数字）。�
   .tools/Irodori-TTS/.venv/bin/python tools/generate_voice_parts.py "$@"
 }
 
+do_install() { # 同じアプリが入っていれば上書きになる（学習の記録は残る）。アプリを自動では開かない
+  [ -n "${1:-}" ] || die '端末名（一部でよい）を付ける。例: tools/mac.sh install iphone'
+  [ -f ios/Local.xcconfig ] || die 'ios/Local.xcconfig に DEVELOPMENT_TEAM を書く（README の「iOS アプリ」）'
+  local tmp found id name app=ios/build/Build/Products/Release-iphoneos/HoshiSansuu.app bundle
+  tmp="$(mktemp -d)"; mkdir -p ios/build
+  xcrun devicectl list devices --json-output "$tmp/devices" >/dev/null || die '端末の一覧を取れない'
+  found="$(node -e '
+    const all = JSON.parse(require("fs").readFileSync(process.argv[1])).result.devices, want = process.argv[2].normalize("NFC").toLowerCase();
+    for (const d of all) { const h = d.hardwareProperties, n = d.deviceProperties.name.normalize("NFC");
+      if (h.reality === "physical" && n.toLowerCase().includes(want)) console.log(h.udid + "\t" + n); }' "$tmp/devices" "$1")"
+  rm -rf "$tmp"
+  [ -n "$found" ] || die "「$1」という名前の端末が見つからない"
+  [ "$(say "$found" | wc -l | tr -d ' ')" = 1 ] || { say "$found" | cut -f2; die '当てはまる端末が2台以上ある。名前をくわしく書く'; }
+  id="$(say "$found" | cut -f1)"; name="$(say "$found" | cut -f2)"; say "入れる端末: $name"
+  xcodebuild -project ios/HoshiSansuu.xcodeproj -scheme HoshiSansuu -configuration Release -destination "id=$id" \
+    -derivedDataPath ios/build -allowProvisioningUpdates build > ios/build/install.log 2>&1 || { grep -E 'error:|BUILD FAILED' ios/build/install.log | sort -u | head -8; die 'アプリを作れなかった（ios/build/install.log を見る）'; }
+  say 'アプリを作った'
+  xcrun devicectl device install app --device "$id" "$app" > ios/build/install.log 2>&1 || { tail -8 ios/build/install.log; die '端末に入れられなかった。画面のロックを外し、同じ Wi-Fi につなぐか、ケーブルでつなぐ'; }
+  bundle="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
+  xcrun devicectl device info apps --device "$id" --bundle-id "$bundle" 2>/dev/null | grep -q "$bundle" || die '入れたあとの確かめで、アプリが見つからない'
+  say "入れた: $name"
+  say "使える期限（署名の期限。過ぎたら入れ直す）: $(security cms -D -i "$app/embedded.mobileprovision" 2>/dev/null | plutil -extract ExpirationDate raw -o - -)"
+}
+
 do_publish() {
   local t; need_clean; need_noreply; git fetch -q origin; t="$(target "${1:-}")"
   [ "$t" != origin/master ] || die '取り込み待ちのブランチは無い'
@@ -117,5 +142,6 @@ case "${1:-status}" in
   publish) do_publish "${2:-}" ;;
   voice) shift; do_voice "$@" ;;
   parts) shift; do_parts "$@" ;;
-  *) sed -n '2,8p' "$0"; exit 2 ;;
+  install) do_install "${2:-}" ;;
+  *) sed -n '2,9p' "$0"; exit 2 ;;
 esac
