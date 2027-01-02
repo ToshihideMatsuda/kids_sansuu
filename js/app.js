@@ -12,7 +12,7 @@
 
   /* ---- 記録（この端末の中だけに保存） ---- */
   const KEY = 'sansuu-progress';
-  const blank = () => ({ stars: 0, units: {}, recent: {} }); // units[id] = { ok: 正解数, first: 1回で正解した数 }
+  const blank = () => ({ stars: 0, units: {}, recent: {}, best: {} }); // best[学年] = おまかせ（3分）で解いた最多の数 // units[id] = { ok: 正解数, first: 1回で正解した数 }
   let P = blank();
   try { P = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
   for (const [id, r] of Object.entries(P.solved || {})) { const u = (P.units[id.split('-')[0]] ||= { ok: 0, first: 0 }); u.ok++; if (r.first) u.first++; } // 前の版の記録を引きつぐ
@@ -38,7 +38,7 @@
   document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 
   /* ---- 共通部品 ---- */
-  let run = 0, grade = 1; // run: 画面が変わったら古い処理を止めるための番号
+  let run = 0, grade = 1, tickId = 0; // run: 画面が変わったら古い処理を止めるための番号
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const luna = (text = '', top = '') => `<div class="guide">${top}<p class="bubble" aria-live="polite">${text}</p>${Luna.svg()}</div>`;
   const speak = (key, text, { mood, bubble = text } = {}) => {
@@ -97,7 +97,7 @@
     Sound.bgm('home');
     on('[data-grade]', (_, b) => { const g = blocker(+b.dataset.grade); if (g) { Sound.sfx.oops(); locked(g); return; } Sound.sfx.tap(); grade = +b.dataset.grade; home(); });
     on('[data-unit]', (_, b) => { Sound.sfx.tap(); begin(units.find((u) => u.id === b.dataset.unit)); });
-    on('.mix', () => { Sound.sfx.tap(); quiz(units); });
+    on('.mix', () => { Sound.sfx.tap(); quiz(units, true); });
     on('.parents', () => gate(parents));
     on('.freesw', () => { Sound.sfx.tap(); if (free) { free = false; home(); } else gate(() => { free = true; home(); }, true); }); // 切るときはパスコード不要
     drawLines();
@@ -155,23 +155,39 @@
   /* ---- 問題 ---- */
   // id を変えて、ふつうの問題とは別に「最近出た問題」を覚える
   const spSet = (u, types) => (types.length ? GEN.set([{ id: u.id + 'x', make: types.map((t) => () => ({ ...SPECIAL[u.id][t](), t })) }], types.length, P.recent) : []).map((q) => ({ ...q, unit: u, sp: true, slot: SET + q.t })).sort((a, b) => a.t - b.t);
-  // units が1つなら、その単元の空いた星の枠を前から順に解く（全部うまっていたら、8問とも練習）。複数なら「おまかせ」の5問
-  function quiz(units) {
+  // units が1つなら、その単元の空いた星の枠を前から順に解く（全部うまっていたら、8問とも練習）。複数なら「おまかせ」（3分で、できるだけ多く。まちがえても最後に正解すれば数える）
+  function quiz(units, timed = false) { // timed: おまかせ（3分で、できるだけ多く解く）
     trial(true);
-    const one = units.length === 1 ? units[0] : null, full = one && isClear(one) && spDone(one).every(Boolean), from = one && !full ? got(one) : 0;
+    const one = !timed && units.length === 1 ? units[0] : null, full = one && isClear(one) && spDone(one).every(Boolean), from = one && !full ? got(one) : 0;
     // 問題の順番と星の印をそろえる。問題ごとに、埋まる星の位置を開始時に決めておく（途中で正解数が変わっても、印がずれない）
-    const nth = {}, set = from < SET ? GEN.set(units, SET - from, P.recent).map((q, i) => {
+    const nth = {}, set = [], add = (qs) => qs.forEach((q, i) => {
       const id = q.unit.id; nth[id] = (nth[id] ?? got(q.unit) - 1) + 1;
-      return { ...q, slot: one ? from + i : nth[id] < SET ? nth[id] : -1 };
-    }) : [];
+      set.push({ ...q, slot: one ? from + i : nth[id] < SET ? nth[id] : -1 });
+    });
+    if (timed || from < SET) add(GEN.set(units, timed ? 30 : SET - from, P.recent)); // おまかせは30問ずつ、足りなくなったら足す
     if (one) set.push(...spSet(one, [0, 1, 2].filter((t) => full || !spDone(one)[t])));
     const won = [0, 0]; save(); // この回で新しく取った星（ふつう、スペシャル）
-    let k = 0; Sound.bgm('play'); ask(); if (set[0].sp) appear();
+    const end = timed ? Date.now() + 180000 : 0; let solvedN = 0; // おまかせの3分と、解けた数
+    const badge = () => { const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); return `のこり ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}　${solvedN}もん`; };
+    function tick() { if (!$('#timer', app)) return clearInterval(tickId); if (Date.now() >= end) return timeUp(); $('#timer', app).textContent = badge(); }
+    function next() { k++; if (timed && Date.now() >= end) return timeUp(); if (timed && set.length - k < 10) add(GEN.set(units, 30, P.recent)); ask(); }
+    function timeUp() { // 3分たったら、解けた数と自己ベスト（学年ごと）を出す
+      clearInterval(tickId); Sound.stop();
+      const g = String(grade), bests = kept ? null : (P.best ||= {}), old = bests ? bests[g] || 0 : 0, newBest = !!bests && solvedN > old;
+      if (newBest) { bests[g] = solvedN; save(); }
+      const got1 = [won[0] && `ほしを <b>${won[0]}</b>こ`, won[1] && `キラキラの ほしを <b>${won[1]}</b>こ`].filter(Boolean).join('、');
+      screen('result', `<div class="medal"><h2>3ぷん おしまい！</h2><p><b>${solvedN}</b>もん とけたね！</p>${kept ? '<p>保護者モードなので、記録は のこりません。</p>' : `<p>${grade}ねんの じぶんの ベスト: <b>${Math.max(old, solvedN)}</b>もん</p>${newBest ? '<p><b>あたらしい ベスト！</b></p>' : ''}`}${got1 ? `<p>${got1} あつめたよ！</p>` : ''}<button class="big go" id="more">もういちど！${ICON.play}</button><div class="btns"><button class="pill" id="map">ほしの ちずへ</button></div></div>${luna(solvedN ? 'よく がんばったね！' : 'つぎは がんばろうね！')}`);
+      if (newBest) confetti(60);
+      on('#map', () => { Sound.sfx.tap(); home(); }); on('#more', () => { Sound.sfx.tap(); quiz(units, true); });
+    }
+    let k = 0; Sound.bgm('play');
+    if (timed) { clearInterval(tickId); tickId = setInterval(tick, 250); }
+    ask(); if (set[0].sp) appear();
 
     function ask() {
       const q = set[k], u = q.unit, sp = q.sp, slot = q.slot, last = one && !sp && set[k + 1]?.sp;
       const input = GEN.blanks(q), opts = input ? null : q.choices, long = opts ? Math.max(...opts.map((c) => [...c.replace(/<[^>]+>/g, '')].reduce((w, x) => w + (x > '\u2fff' ? 1.7 : 1), 0))) : 0;
-      const my = screen(sp ? 'quiz special' : 'quiz', `<header><button class="round" id="home" aria-label="ほしの ちずへ">${ICON.home}</button><div class="steps" aria-label="${set.length}もんちゅう ${k + 1}もんめ">${five(u, slot)}${seen(u) ? three(u, slot) : ''}</div>${sp ? `<span class="tag">スペシャル</span>` : units.length > 1 ? `<span class="tag">${u.icon} ${u.title}　${k + 1}/${set.length}</span>` : ''}${counter()}</header>
+      const my = screen(sp ? 'quiz special' : 'quiz', `<header><button class="round" id="home" aria-label="ほしの ちずへ">${ICON.home}</button><div class="steps" aria-label="${set.length}もんちゅう ${k + 1}もんめ">${five(u, slot)}${seen(u) ? three(u, slot) : ''}</div>${sp ? `<span class="tag">スペシャル</span>` : timed ? `<span class="tag" id="timer">${badge()}</span>` : units.length > 1 ? `<span class="tag">${u.icon} ${u.title}　${k + 1}/${set.length}</span>` : ''}${counter()}</header>
         <div class="play ${input ? 'input' : opts ? '' : 'full'}"><section class="paper ${q.visual.type === 'text' ? 'textonly' : ''}"><div class="ask"><h2 class="${q.text.replace(/<[^>]+>/g, '').length > 54 ? 'long' : ''}">${K(q.text)}</h2></div><div class="stage">${V.render(q.visual)}</div>${q.formula && !q.big ? `<p class="formula">${q.formula}</p>` : ''}</section>
         ${opts ? `<div class="choices ${opts.some((c) => c.includes('fr"')) ? 'mid' : long > 12 ? 'two' : long > 6 ? 'wide' : long > 4 ? 'mid' : ''}">${opts.map((c, j) => `<button data-pick="${j}" ${V.names[c] ? `aria-label="${V.names[c]}"` : ''}>${c}</button>`).join('')}</div>` : ''}${input ? answerBox(input, u.dot) : ''}${luna(input ? 'すうじを いれて、「こたえる」を おしてね！' : opts ? 'どれかな？' : 'えを タッチしてね！')}</div>`);
       fit(); let misses = 0, solved = false, n = 0;
@@ -188,6 +204,7 @@
         const r = (P.units[u.id] ||= { ok: 0, first: 0 }), had = sp ? spDone(u)[q.t] : isClear(u), star = !had && (sp ? misses < 2 : !misses); // 星は、ふつうの問題は1回で正解したとき。スペシャルはまちがい1回までのとき
         if (star) { won[sp ? 1 : 0]++; $$('.steps i', app)[slot]?.classList.add('on'); }
         if (!sp) { r.ok++; if (!misses) r.first++; } else if (star) (r.sp ||= [0, 0, 0])[q.t] = 1;
+        if (timed) solvedN++;
         save(); if (star && !kept) flyStar(b, sp); confetti(star && sp ? 50 : 26);
         const bubble = had || star ? '' : sp ? 'できたね！ キラキラの ほしは、つぎに といた ときに ねらおう！' : 'つぎは いちどで せいかい しよう！'; // 星を取れなかったときは、次の目安を言う
         line(misses ? 'retryok' : 'praise' + (1 + Math.floor(Math.random() * 5)), { mood: 'happy', ...(bubble ? { bubble } : {}) });
@@ -198,8 +215,8 @@
           $('.bubble', app).innerHTML = isClear(u) ? 'ほしが 5つ そろったね！' : 'ふつうの もんだいが おわったね！';
           appear(); await wait(1700); if (run !== my) return;
         }
-        $('.play', app).insertAdjacentHTML('beforeend', `<button class="big go onward" id="next">${k + 1 < set.length ? 'つぎへ' : 'できた！'}${ICON.play}</button>`);
-        on('#next', () => { Sound.sfx.tap(); ++k < set.length ? ask() : clear(units, won); });
+        $('.play', app).insertAdjacentHTML('beforeend', `<button class="big go onward" id="next">${k + 1 < set.length || timed ? 'つぎへ' : 'できた！'}${ICON.play}</button>`);
+        on('#next', () => { Sound.sfx.tap(); if (timed) return next(); ++k < set.length ? ask() : clear(units, won); });
       };
       on('[data-pick]', (_, b) => {
         if (solved || b.disabled) return;
