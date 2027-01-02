@@ -9,6 +9,7 @@ struct HoshiSansuuApp: App {
 
     @State private var failed = false
     @State private var attempt = 0
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -32,6 +33,10 @@ struct HoshiSansuuApp: App {
             .statusBarHidden()
             .persistentSystemOverlays(.hidden)
             .defersSystemGestures(on: .all) // ペンでかいている途中に、画面の端の操作が出にくいようにする
+            .onAppear { UIApplication.shared.isIdleTimerDisabled = true } // アプリを開いているあいだは、自動ロックで画面を消さない
+            .onChange(of: scenePhase) { phase in // 戻ってきたときにも、もう一度オフにする（iOS 16 で使える書き方）
+                if phase == .active { UIApplication.shared.isIdleTimerDisabled = true }
+            }
         }
     }
 }
