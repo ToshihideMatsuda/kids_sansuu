@@ -8,7 +8,7 @@
   const T = (s) => ({ choices: [s, '—'], answer: 0 });                // 「4cm 2mm」のように2つの数で答える
   const two = () => some(['ゆいさん', 'はるとさん', 'さくらさん', 'そうたさん', 'めいさん', 'りくさん'], 2);
   const ANIMAL = ['🐶', '🐷', '🐸', '🐵', '🐼', '🐰', '🐻', '🐱', '🦊', '🐮', '🐯', '🐨', '🦁', '🐔'], FRUIT = ['🍎', '🍌', '🍇', '🍊', '🍓', '🍑', '🍉'];
-  const EAT = ['りんご', 'いちご', 'クッキー', 'ドーナツ', 'あめ'], GOODS = [['シール', 'まい'], ['おりがみ', 'まい'], ['どんぐり', 'こ'], ['ビーだま', 'こ']];
+  const EAT = ['りんご', 'いちご', 'クッキー', 'ドーナツ', 'あめ'], EMO = { りんご: '🍎', いちご: '🍓', クッキー: '🍪', ドーナツ: '🍩', あめ: '🍬' }, GOODS = [['シール', 'まい'], ['おりがみ', 'まい'], ['どんぐり', 'こ'], ['ビーだま', 'こ']];
   const hiki = (n) => n + ({ 1: 'ぴき', 3: 'びき' }[n] || 'ひき');
   const chart = (k, max, set = FRUIT) => until(() => some(set, k).map((e) => [e, int(1, max)]), (l) => new Set(l.map((x) => x[1])).size === k);
   const dec = (t) => (t % 10 ? (t / 10).toFixed(1) : String(t / 10));
@@ -43,7 +43,7 @@
     ],
     g1u05: [
       () => { const n = int(5, 10), k = int(2, n - 2), [p] = two(); return Q(`${n}にん ならんで います。${p}は まえから ${k}ばんめです。${p}の うしろには なんにん いるかな？`, TEXT, N(n - k), { eq: `${n} − ${k} ＝ ?`, hint: `まえから ${k}ばんめまでに、${k}にん いるね。` }); },
-      () => { const a = int(5, 10), b = int(1, a - 2), [p, q] = two(), t = pick(EAT); return Q(`${p}は ${t}を ${a}こ もって います。${q}は ${b}こ すくないよ。${q}は なんこ？`, { type: 'match', a: '🍎', b: '🍎', an: a, bn: a - b }, N(a - b), { eq: `${a} − ${b} ＝ ?`, hint: 'すくない ほうを もとめるから…？' }); },
+      () => { const a = int(5, 10), b = int(1, a - 2), [p, q] = two(), t = pick(EAT); return Q(`${p}は ${t}を ${a}こ もって います。${q}は ${b}こ すくないよ。${q}は なんこ？`, { type: 'match', a: EMO[t], b: EMO[t], an: a, bn: a - b }, N(a - b), { eq: `${a} − ${b} ＝ ?`, hint: 'すくない ほうを もとめるから…？' }); },
       () => { const n = int(1, 6), a = int(n + 1, 10), bad = until(() => Array.from({ length: 3 }, () => { const x = int(4, 10); return [x, int(1, x - 1)]; }), (l) => l.every(([x, y]) => x - y !== n) && new Set(l.map(String)).size === 3); return Q(`こたえが ${n}に なる しきは どれかな？`, TEXT, words(`${a} − ${a - n}`, bad.map((x) => x.join(' − '))), { hint: 'ひとつずつ けいさん して みよう。' }); },
     ],
     g1u06: [

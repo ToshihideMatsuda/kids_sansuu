@@ -19,10 +19,10 @@
       () => { const s = seq(int(0, 7), 1), at = int(1, 3); return Q('□に はいる かずは なにかな？', { type: 'eq', s: row(s, at) }, n3(s[at]), { hint: 'まえの かずから じゅんばんに いって みよう。' }); },
     ],
     g1u02: [
-      () => { const list = some(ANIMAL, 5), k = int(1, 5); return Q(`まえから ${k}ばんめは だれかな？`, { type: 'line', list, tap: true }, tap(k - 1), { hint: 'はたの ほうが まえだよ。1、2、3と かぞえよう。' }); },
-      () => { const list = some(ANIMAL, 5), k = int(1, 5); return Q(`うしろから ${k}ばんめは だれかな？`, { type: 'line', list, tap: true }, tap(5 - k), { hint: 'うしろは はたと はんたいの ほうだよ。' }); },
-      () => { const list = some(ANIMAL, 5), k = int(0, 4), f = pick([true, false]); return Q(`${name(list[k])}は ${f ? 'まえ' : 'うしろ'}から なんばんめ？`, { type: 'line', list }, n3(f ? k + 1 : 5 - k, [], { min: 1, max: 5 }), { hint: f ? 'はたの ほうから かぞえよう。' : 'はたと はんたいの ほうから かぞえよう。' }); },
-      () => { const list = some(ANIMAL, 9), [w, dx, dy] = pick([['みぎ', 1, 0], ['ひだり', -1, 0], ['うえ', 0, -1], ['した', 0, 1]]), [x, y] = until(() => [int(0, 2), int(0, 2)], ([x, y]) => x + dx >= 0 && x + dx < 3 && y + dy >= 0 && y + dy < 3); return Q(`${name(list[y * 3 + x])}の すぐ ${w}に いるのは だれかな？`, { type: 'shelf', cols: 3, list, tap: true }, tap((y + dy) * 3 + x + dx), { hint: `まず ${name(list[y * 3 + x])}を さがそう。${w}は どっちかな？` }); },
+      () => { const list = some(ANIMAL, 5), k = int(1, 5); return Q(`まえから ${k}ばんめは だれかな？`, { type: 'line', list, tap: true, nums: true, flag: false }, tap(k - 1), { hint: 'はたの ほうが まえだよ。1、2、3と かぞえよう。' }); },
+      () => { const list = some(ANIMAL, 5), k = int(1, 5); return Q(`うしろから ${k}ばんめは だれかな？`, { type: 'line', list, tap: true, nums: true, flag: false }, tap(5 - k), { hint: 'うしろは はたと はんたいの ほうだよ。' }); },
+      () => { const list = some(ANIMAL, 5), k = int(0, 4), f = pick([true, false]); return Q(`${name(list[k])}は ${f ? 'まえ' : 'うしろ'}から なんばんめ？`, { type: 'line', list, nums: true, flag: false }, n3(f ? k + 1 : 5 - k, [], { min: 1, max: 5 }), { hint: f ? 'はたの ほうから かぞえよう。' : 'はたと はんたいの ほうから かぞえよう。' }); },
+      () => { const list = some(ANIMAL, 9), [w, dx, dy] = pick([['みぎ', 1, 0], ['ひだり', -1, 0], ['うえ', 0, -1], ['した', 0, 1]]), [x, y] = until(() => [int(0, 2), int(0, 2)], ([x, y]) => x + dx >= 0 && x + dx < 3 && y + dy >= 0 && y + dy < 3); return Q(`${name(list[y * 3 + x])}の すぐ ${w}に いるのは だれかな？`, { type: 'shelf', cols: 3, list, tap: true, legend: true }, tap((y + dy) * 3 + x + dx), { hint: `まず ${name(list[y * 3 + x])}を さがそう。${w}は どっちかな？` }); },
     ],
     g1u03: [
       () => { const t = int(5, 10), a = int(1, t - 1); return Q(`${t}は ${a}と いくつ？`, { type: 'split', total: t, a }, n3(t - a, [], { min: 0 }), { eq: `${a} ＋ □ ＝ ${t}`, hint: 'しろい まるを かぞえて みよう。' }); },
