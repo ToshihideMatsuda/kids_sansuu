@@ -68,6 +68,8 @@
     chart: (v) => `<div class="chart ${v.marks ? 'marks' : ''}" style="--m:${Math.max(6, ...v.list.map((x) => x[1]))}" role="img" aria-label="えグラフ">${v.list.map(([e, n], i) => `<div class="col ${v.top === i || v.focus === i ? 'hot' : ''}"><div class="stack">${range(n).map((k) => `<span class="obj pop" data-count ${d(k + i, 60)}>${v.marks ? '' : e}</span>`).join('')}</div>${v.marks ? `<span class="obj">${e}</span>` : ''}<small>${NAMES[e]}</small></div>`).join('')}</div>`,
     sticks: (v) => sticks(v.tens, v.ones),
     twosticks: (v) => `<div class="duo">${[v.a, v.b].map((p) => `<div class="card"><b class="bignum">${p.join('')}</b>${sticks(...p)}</div>`).join('')}</div>`,
+    // 大きな数の位。数字を位ごとに箱に分け、たずねる位（v.i）だけを太い枠で囲む
+    digits: (v) => `<div class="digits">${v.d.map((n, k) => `<div class="dg${k === v.i ? ' on' : ''}"><small>${['千', '百', '十', '一'][k]}のくらい</small><b>${n}</b></div>`).join('')}</div>`,
     places: (v) => `<div class="places"><div><small>十のくらい</small><b class="pop">${v.tens}</b></div><div><small>一のくらい</small><b class="pop" style="--d:900ms">${v.ones}</b></div></div>`,
     clock: (v) => `<div class="clock ${v.focus ? 'focus-' + v.focus : ''}">${face(v)}${v.label ? `<b class="pop" style="--d:700ms">${v.label}</b>` : ''}</div>`,
     clocks: (v) => `<div class="clocks">${v.list.map(([h, m], i) => `${i ? '<b>→</b>' : ''}${h === null ? '<div class="qclock">?</div>' : face({ h, m })}`).join('')}</div>`,

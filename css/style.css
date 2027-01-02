@@ -266,3 +266,11 @@ body.free:after{content:"";position:fixed;inset:0;border:5px solid #4ccb9f;point
 @media (prefers-reduced-motion:reduce){.rays,.spk,.coin{animation:none!important}}
 
 .gift .xbtn{position:absolute;top:calc(16px + var(--sat));right:calc(16px + var(--sar));width:64px;height:64px;border-radius:50%;border:0;background:#ffffff33;color:#fff;font-size:36px;font-weight:700;line-height:1;cursor:pointer}
+
+/* 大きな数の位（千・百・十・一）。たずねる位を太い枠で囲む */
+.digits{display:flex;gap:10px;justify-content:center;align-items:stretch;container-type:size}
+.digits>div{background:#fff;border:5px solid #9aa9dd;border-radius:18px;padding:10px 12px;text-align:center;min-width:min(18cqw,120px);display:grid;align-content:center}
+.digits small{font-size:min(4.4cqh,20px);color:#3550bd;font-weight:700}
+.digits b{display:block;font-size:min(38cqh,118px);line-height:1.1;color:#1d2a66}
+.digits .dg.on{border:12px solid var(--coral);background:#fff4e8;box-shadow:0 0 0 6px #ffffff88}
+.digits .dg.on small{color:var(--coral)}
