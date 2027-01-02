@@ -66,7 +66,8 @@
   const readAloud = (text) => {
     if (!('speechSynthesis' in window)) return;
     stopReading();
-    const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, '').trim()); u.lang = 'ja-JP'; u.rate = 0.85;
+    // ふりがな（rt）は読まず、漢字のまま読ませる
+    const u = new SpeechSynthesisUtterance(text.replace(/<rt>[^<]*<\/rt>/g, '').replace(/<[^>]+>/g, '').trim()); u.lang = 'ja-JP'; u.rate = 0.85;
     speechSynthesis.speak(u);
   };
   // 画面を消さない（iPad の自動ロックで暗くならないように）。画面にふれたとき・戻ったときに取り直す
@@ -212,7 +213,7 @@
         ${opts ? `<div class="choices ${opts.some((c) => c.includes('fr"')) ? 'mid' : long > 12 ? 'two' : long > 6 ? 'wide' : long > 4 ? 'mid' : ''}">${opts.map((c, j) => `<button data-pick="${j}" ${V.names[c] ? `aria-label="${V.names[c]}"` : ''}>${c}</button>`).join('')}</div>` : ''}${input ? answerBox(input, u.dot) : ''}${luna(input ? 'すうじを いれて、「こたえる」を おしてね！' : opts ? 'どれかな？' : 'えを タッチしてね！')}</div>`);
       fit(); let misses = 0, solved = false, n = 0;
       on('#home', () => { Sound.sfx.tap(); home(); });
-      on('#read', () => { Sound.sfx.tap(); readAloud(q.text); });
+      on('#read', () => { Sound.sfx.tap(); readAloud(K(q.text)); }); // 漢字に直した文を読ませる
       // 紙の上は、いつでもペン。絵に初めて印を付けたときは、数える音も鳴らす
       pen($('.paper', app), (el) => { if (solved || el.dataset.n) return; el.dataset.n = ++n; Sound.sfx.count(n); }, () => { n = 0; $$('[data-n]', app).forEach((el) => delete el.dataset.n); });
       const wrong = async () => {
@@ -272,7 +273,7 @@
     let wait = 0, dragged = false; const later = () => { wait ||= requestAnimationFrame(() => { wait = 0; draw(); }); };
     const at = (e) => { const r = paper.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
     paper.addEventListener('pointerdown', (e) => {
-      if (e.button || e.target.closest('.rub')) return;
+      if (e.button || e.target.closest('.rub, .read')) return; // けしゴムと読むボタンには、ペンが当たらない
       const id = e.pointerId, start = at(e), x0 = e.clientX, y0 = e.clientY; let line = null, far = false; dragged = false;
       const begin = () => { line = [start]; lines.push(line); later(); };
       if (!e.target.closest('[data-pick]')) { begin(); const el = e.target.closest('[data-count]'); if (el) count(el); }
@@ -283,7 +284,7 @@
       const end = (m) => { if (m.pointerId !== id) return; for (const [k, f] of [['pointermove', move], ['pointerup', end], ['pointercancel', end]]) removeEventListener(k, f); };
       addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
     });
-    paper.addEventListener('click', (e) => { if (dragged && !e.target.closest('.rub')) { e.stopPropagation(); e.preventDefault(); } }, true); // なぞったあとを答えにしない
+    paper.addEventListener('click', (e) => { if (dragged && !e.target.closest('.rub, .read')) { e.stopPropagation(); e.preventDefault(); } }, true); // なぞったあとを答えにしない
     rub.addEventListener('click', () => { Sound.sfx.tap(); lines.length = 0; clear(); draw(); });
     new ResizeObserver(draw).observe(paper);
   }
