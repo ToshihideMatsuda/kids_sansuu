@@ -49,7 +49,7 @@ tools/mac.sh status           # 手元の Mac でしかできない作業の残�
 ## まちがえやすい所
 
 - `S.lines` と `scenes[].say` は録音済みの声の台本でもある。文だけ変えると声とずれるので、変えたら報告に書く。声の作り直しは頼まれてから行う。
-- 学習の記録は `localStorage` の `sansuu-progress` にある（正解した数は `units[id].ok`、スペシャルで解けた型は `units[id].sp`。星の数はここから計算する）。案内役は `sansuu-who`、パスコードは `sansuu-pass` に分けてある。形を変えるときは、前の記録を引きつぐ処理を入れる。
+- 学習の記録は `localStorage` の `sansuu-progress` にある（正解した数は `units[id].ok`、1回で正解した数は `units[id].first`、スペシャルで解けた型は `units[id].sp`。ふつうの星の数は `first` から計算する）。案内役は `sansuu-who`、パスコードは `sansuu-pass` に分けてある。形を変えるときは、前の記録を引きつぐ処理を入れる。
 - `V.render` の絵は、入りきらないと `js/app.js` の `fit()` が縮める。型を足したら、絵が一番多くなる場合と、右下のけしゴム（かいたときだけ出る）が絵や字に重ならないことを確認する。
 
 ## 手元の Mac でする作業
