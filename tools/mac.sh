@@ -4,6 +4,7 @@
 #   tools/mac.sh tags    [ブランチ]  足りないバージョンのタグを作って GitHub へ送る
 #   tools/mac.sh publish [ブランチ]  点検してから master に取り込み、タグと一緒に送る（公開サイトが変わる）
 #   tools/mac.sh voice               まだ無い（文が変わった）録音だけを作る（Irodori-TTS。時間がかかる）
+#   tools/mac.sh parts [--limit N]   問題文の声の部品（切れ端と数字）のうち、まだ無いものだけを作る
 # ブランチを省くと、master にまだ入っていない origin/claude/* のうち一番新しいものを使う。
 # 新しい作業ができたら、ここに関数を足して一番下の case に並べる。macOS の bash 3.2 で動く書き方にする。
 set -euo pipefail
@@ -92,6 +93,11 @@ do_voice() { # 録音は手元の Mac でだけ作れる（mps）。差分だけ
   .tools/Irodori-TTS/.venv/bin/python tools/generate_voice.py "$@"
 }
 
+do_parts() { # 問題文の声の部品（ことばの切れ端と数字）。まだ無いものだけ作る。--limit N で試しに少し
+  [ -x .tools/Irodori-TTS/.venv/bin/python ] || die '録音の環境（.tools/Irodori-TTS）が無い'
+  .tools/Irodori-TTS/.venv/bin/python tools/generate_voice_parts.py "$@"
+}
+
 do_publish() {
   local t; need_clean; need_noreply; git fetch -q origin; t="$(target "${1:-}")"
   [ "$t" != origin/master ] || die '取り込み待ちのブランチは無い'
@@ -109,5 +115,6 @@ case "${1:-status}" in
   tags) do_tags "${2:-}" ;;
   publish) do_publish "${2:-}" ;;
   voice) shift; do_voice "$@" ;;
+  parts) shift; do_parts "$@" ;;
   *) sed -n '2,8p' "$0"; exit 2 ;;
 esac

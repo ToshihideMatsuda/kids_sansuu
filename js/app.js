@@ -62,12 +62,12 @@
   const three = (u, now, cls = '') => spDone(u).map((on, i) => kira(on, `${i + SET === now ? 'now' : ''} ${cls}`, i)).join('');
   const kira = (on, cls = '', i = 0) => `<i class="kira ${on ? 'on' : ''} ${cls}" style="--d:${i * 200}ms">${ICON.star}</i>`; // スペシャルのキラキラの星
   // 問題文の読み上げ（端末の読み上げ）。自動では読まず、スピーカーを押したときだけ。画面が変わったら止める
-  const stopReading = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
-  const readAloud = (text) => {
-    if (!('speechSynthesis' in window)) return;
+  const stopReading = () => { VoiceParts.stop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  const readAloud = (text) => { // ルナの声の部品で読む。部品が足りないときだけ、端末の読み上げ
     stopReading();
-    // ふりがな（rt）は読まず、漢字のまま読ませる
-    const u = new SpeechSynthesisUtterance(text.replace(/<rt>[^<]*<\/rt>/g, '').replace(/<[^>]+>/g, '').trim()); u.lang = 'ja-JP'; u.rate = 0.85;
+    if (VoiceParts.say(text)) return;
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(VoiceParts.speakable(text)); u.lang = 'ja-JP'; u.rate = 0.85;
     speechSynthesis.speak(u);
   };
   // 画面を消さない（iPad の自動ロックで暗くならないように）。画面にふれたとき・戻ったときに取り直す
@@ -273,7 +273,9 @@
     let wait = 0, dragged = false; const later = () => { wait ||= requestAnimationFrame(() => { wait = 0; draw(); }); };
     const at = (e) => { const r = paper.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
     paper.addEventListener('pointerdown', (e) => {
-      if (e.button || e.target.closest('.rub, .read')) return; // けしゴムと読むボタンには、ペンが当たらない
+      // ボタン（よむ、けす、ホームなど）には、ペンが当たらない。絵の答え（data-pick）は、なぞったときだけ線にする
+      if (e.target.closest('button') && !e.target.closest('[data-pick]')) { dragged = false; return; }
+      if (e.button) return;
       const id = e.pointerId, start = at(e), x0 = e.clientX, y0 = e.clientY; let line = null, far = false; dragged = false;
       const begin = () => { line = [start]; lines.push(line); later(); };
       if (!e.target.closest('[data-pick]')) { begin(); const el = e.target.closest('[data-count]'); if (el) count(el); }
