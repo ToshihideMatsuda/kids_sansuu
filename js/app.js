@@ -21,7 +21,7 @@
   let free = false, kept = null; const freeRecent = {}; // kept: お試しの記録を使っている間、本物の記録をよけておく場所
   const trial = (on) => { if (kept) { P = kept; kept = null; } if (on && free) { kept = P; P = { ...blank(), recent: freeRecent }; } };
   const save = () => { if (kept) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
-  const rec = (u) => P.units[u.id] || { ok: 0, first: 0 }, got = (u) => Math.min(SET, rec(u).first) // 星は、1回で正解した数で数える（まちがえてからの正解は、正解した数には入るが星にはならない）, isClear = (u) => got(u) === SET;
+  const rec = (u) => P.units[u.id] || { ok: 0, first: 0 }, got = (u) => Math.min(SET, rec(u).first), isClear = (u) => got(u) === SET; // 星は、1回で正解した数で数える（まちがえてからの正解は、正解した数には入るが星にはならない）
   // 星は、単元ごとに ふつう5つ＋スペシャル3つの枠。1つの枠は1回だけ増え、同じ単元を何度解いても増えない。sp = 3つの型のうち自分の力で解けたもの
   const spDone = (u) => [0, 1, 2].map((t) => !!rec(u).sp?.[t]), add = (g, f) => (S.grades[g] || []).reduce((a, u) => a + f(u), 0);
   const stars = (g = grade) => add(g, got), reds = (g = grade) => add(g, (u) => spDone(u).filter(Boolean).length), max = (g = grade) => S.grades[g].length * SET, open = (g = grade) => add(g, (u) => isClear(u) * 3); // open = 枠が見えているスペシャルの数
