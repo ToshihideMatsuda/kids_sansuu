@@ -41,8 +41,10 @@
     return [...(hi ? [...chunk(hi), 'man'] : []), ...chunk(lo)];
   };
 
+  // 録音の文は、ふりがな（rt）の読みで作る。漢字のまま録音すると、読みを間違えることがある（6時→ろくとき）
+  const kana = (html) => speakable(String(html).replace(/<ruby>[^<]*<rt>([^<]*)<\/rt><\/ruby>/g, '$1'));
   // 文を、数字のかたまりと、ことばの切れ端に分ける（空白と句読点で切る）
-  const tokens = (html) => [...speakable(html).matchAll(/(\d+)|([^\d\s、。？！：]+)/g)].map((m) => (m[1] ? { num: m[1] } : { piece: m[2] }));
+  const tokens = (html) => [...kana(html).matchAll(/(\d+)|([^\d\s、。？！：]+)/g)].map((m) => (m[1] ? { num: m[1] } : { piece: m[2] }));
   // 短いハッシュ（ファイル名にする）。js と py で同じ結果にならなくてもよい。録音の一覧は collect-parts.js が作る
   const hash = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
 
@@ -55,6 +57,9 @@
     }
     return out;
   };
+
+  // 録音の確認用。部品ごとに、画面に出る漢字の形（parts と同じ並び）
+  const surfaces = (html) => { const out = []; for (const m of speakable(html).matchAll(/(\d+)|([^\d\s、。？！：]+)/g)) { if (m[1]) { const n = numKeys(m[1]); (n || []).forEach(() => out.push(m[1])); } else out.push(m[2]); } return out; };
 
   let cur = null, token = 0;
   const stop = () => { token++; if (cur) { cur.onended = cur.onerror = null; cur.pause(); cur = null; } };
@@ -75,5 +80,5 @@
     return true;
   };
 
-  root.VoiceParts = { speakable, parts, numKeys, NUM, hash, say, stop };
+  root.VoiceParts = { speakable, parts, numKeys, NUM, hash, say, stop, surfaces };
 })(globalThis);

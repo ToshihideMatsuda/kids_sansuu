@@ -15,6 +15,10 @@ for (const [g, units] of Object.entries(S.grades)) for (const u of units) {
   for (let i = 0; i < per / 5; i++) for (const q of GEN.set([u], 5, {})) add(q, +g);
   if (globalThis.SPECIAL && globalThis.SPECIAL[u.id]) for (const t of [0, 1, 2]) for (let i = 0; i < per / 3; i++) add(globalThis.SPECIAL[u.id][t](), +g);
 }
+// おもちゃのときの声（鍵、宝箱、おもちゃの名前）
+require('../js/toys.js');
+const REWARD = ['かぎを てにいれたよ', 'たからばこが あいたよ', 'が でてきたよ', ...globalThis.TOYS.map((t) => t.n)];
+for (const phrase of REWARD) for (const p of VP.parts(phrase) || []) out[p.file] ||= p.text;
 for (const k of Object.keys(VP.NUM)) out['n-' + k + '.mp3'] = VP.NUM[k]; // 数字の読みは、使われなくても全部作る
 process.stderr.write(`部品 ${Object.keys(out).length} 個（範囲外の数字で飛ばした問題 ${skipped} 問）\n`);
 process.stdout.write(JSON.stringify(out, null, 1));

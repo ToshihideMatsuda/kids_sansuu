@@ -19,7 +19,8 @@ PREFIX = "globalThis.SANSUU_PARTS = "
 
 
 def write_manifest(items):
-    have = sorted(f for f in items if (OUT / f).exists())
+    # 今回の問題サンプルで使った部品だけでなく、フォルダにある録音すべて（サンプルは毎回変わるため、漏れると読み上げが端末の声に戻る）
+    have = sorted(p.name for p in OUT.glob("*.mp3"))
     MANIFEST.write_text(PREFIX + json.dumps(have, ensure_ascii=False, indent=0) + ";\n")
     return have
 
