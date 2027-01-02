@@ -1,4 +1,5 @@
-/* 画面の流れ: タイトル → きょうの ぶん（6問ずつ）→ きょう できた こと。または、星の地図 → 説明アニメ → 問題 → クリア。ほかに「おうちの方へ」。 */
+/* 画面の流れ: タイトル → 入り口の3画面（きょうの ぶん ⇔ ほしの ちず ⇔ おもちゃコレクション。横のスワイプで行き来する）。
+   きょうの ぶん → 問題（6問ずつ）→ きょう できた こと。ほしの ちず → 説明アニメ → 問題 → クリア。ほかに「おうちの方へ」。 */
 (function () {
   const S = globalThis.SANSUU, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const app = $('#app'), fx = $('#fx'), SET = 5; // 1回に出す問題数
@@ -46,7 +47,7 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const luna = (text = '', top = '') => `<div class="guide">${top}<p class="bubble" aria-live="polite">${text}</p>${Luna.svg()}</div>`;
   const speak = (key, text, { mood, bubble = text } = {}) => {
-    const el = $('.luna', app), b = $('.bubble', app);
+    const here = $('.page.now', app) || app, el = $('.luna', here), b = $('.bubble', here); // 入り口の3画面では、今いる画面の案内役
     if (b && bubble) b.innerHTML = bubble;
     if (el && mood !== undefined) Luna.mood(el, mood);
     return Sound.say(key, text, (on) => el?.classList.toggle('talk', on));
@@ -91,7 +92,7 @@
     const b = document.createElement('button'), draw = () => { b.setAttribute('aria-checked', Sound.voiceOn); b.innerHTML = `${ICON.voice}<span>こえ</span>`; const v = $('video', app); if (v) v.muted = !Sound.voiceOn; };
     b.className = 'voice'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'あんないの こえ');
     b.addEventListener('click', () => { Sound.unlock(); Sound.set('voice', !Sound.voiceOn); if (!Sound.voiceOn) stopReading(); draw(); $('.switch[data-k=voice]', app)?.setAttribute('aria-checked', Sound.voiceOn); });
-    draw(); ($('header', app) || app).append(b);
+    draw(); ($(':scope > header', app) || app).append(b);
   }
   const on = (sel, fn) => $$(sel, app).forEach((b) => b.addEventListener('click', (e) => { Sound.unlock(); fn(e, b); }));
 
@@ -108,27 +109,50 @@
   function title() {
     screen('title', `<div class="hero"><h1><span>${Luna.names[Luna.who]}の</span>ほしの さんすう</h1><p class="ask-who">だれと いっしょに あそぶ？</p>${whoButtons()}<button class="big go" id="start">${ICON.play}はじめる</button><small>おとが でます</small></div>${Luna.svg()}<small class="ver">${VERSION}</small>`);
     on('[data-who]', (_, b) => { Sound.sfx.tap(); setWho(b.dataset.who); title(); });
-    on('#start', () => { Sound.sfx.star(); today(true); });
+    on('#start', () => { Sound.sfx.star(); nextGrade(); hub('today', true); });
+  }
+
+  /* ---- 入り口の3画面。左から きょうの ぶん・ほしの ちず・おもちゃコレクション。横のスワイプで行き来し、下の帯でいま いる 所を見せる ---- */
+  const PAGES = [['today', '☀️', 'きょうの ぶん'], ['home', '⭐', 'ほしの ちず'], ['toys', '🧸', 'おもちゃ<wbr><span>コレクション</span>']];
+  const home = () => hub('home');
+  function hub(name, first) { // name: はじめに見せる画面。first: タイトルから来たとき
+    trial(false); if (blocker(grade)) grade = blocker(grade);
+    const parts = [todayPage(first), mapPage(), toysPage()]; // { html, bind: 画面に出したあとの準備, come: スワイプで来たとき }
+    let at = PAGES.findIndex(([p]) => p === name), width = 0, timer = 0;
+    const my = screen('hub', `<div class="pager">${PAGES.map(([p], i) => `<section class="page ${p === 'today' ? 'result today' : p}">${parts[i].html}</section>`).join('')}</div>
+      <nav class="where" aria-label="いま いる ところ"><i></i>${PAGES.map(([, e, t], i) => `<button data-page="${i}"><b>${e}</b><span>${t}</span></button>`).join('')}</nav>`);
+    const pager = $('.pager', app), bar = $('.where', app), pages = $$('.page', app), tabs = $$('[data-page]', bar);
+    const mark = () => { const x = pager.scrollLeft / pager.clientWidth; bar.style.setProperty('--at', x); tabs.forEach((b, i) => b.setAttribute('aria-current', i === Math.round(x) ? 'page' : 'false')); }; // 帯の印は、指の動きに付いて動く
+    const stay = (i) => { at = i; pages.forEach((p, j) => { p.inert = j !== i; p.classList.toggle('now', j === i); }); };
+    const come = (i) => { if (i === at) return; Sound.stop(); stopReading(); stay(i); parts[i].come?.(); };
+    const place = () => { if (pager.clientWidth === width) return; width = pager.clientWidth; pager.scrollLeft = at * width; mark(); }; // 端末の向きを変えても、同じ画面にいる
+    stay(at); place(); new ResizeObserver(place).observe(pager);
+    pager.addEventListener('scroll', () => { // 動きが止まり、どれかの画面にぴったり合ったら「来た」とみなす
+      mark(); clearTimeout(timer);
+      timer = setTimeout(() => { if (run !== my) return; const x = pager.scrollLeft / pager.clientWidth, i = Math.round(x); if (Math.abs(x - i) < 0.02) come(i); }, 120);
+    }, { passive: true });
+    Sound.bgm('home');
+    on('[data-page]', (_, b) => { const i = +b.dataset.page; Sound.sfx.tap(); come(i); pager.scrollTo({ left: i * pager.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+    for (const p of parts) p.bind?.(my);
+    if (name === 'home') parts[at].come();
   }
 
   /* ---- 星の地図 ---- */
-  function home() {
-    trial(false); if (blocker(grade)) grade = blocker(grade);
+  function mapPage() {
     const units = S.grades[grade];
     const next = units.find((u) => !isClear(u)) || units.find((u) => !isDone(u)); // つぎに解く単元。ふつうの星が全部そろったら、スペシャルが残る単元
-    screen('home', `<header><div class="grades" role="tablist">${S.curriculum.filter((c) => S.grades[c.grade]).map((c) => `<button role="tab" aria-selected="${c.grade === grade}" ${blocker(c.grade) ? 'aria-disabled="true"' : ''} data-grade="${c.grade}">${blocker(c.grade) ? '🔒' : c.icon} ${c.grade}ねん</button>`).join('')}</div>${counter()}<button class="parents">おうちの方へ</button></header>
-      <div class="mapwrap">${luna(words('choose'), `<div class="tools"><button class="pill day">☀️ きょうの ぶん</button><button class="pill mix">🌈 おまかせ</button><button class="pill toys">🧸 おもちゃ<wbr>コレクション</button><button class="freesw" role="switch" aria-checked="${free}"><span></span>保護者モード</button></div>`)}
-      <div class="map">${units.map((u) => `<div class="unit"><button class="planet ${isClear(u) ? 'clear' : ''} ${u === next ? 'next' : ''}" data-unit="${u.id}"><span class="orb">${u.icon}</span><b>${u.title}</b><span class="stars" aria-label="${got(u)}こ クリア">${five(u)}</span>${seen(u) ? `<span class="stars" aria-label="スペシャル ${spDone(u).filter(Boolean).length}こ クリア">${three(u)}</span>` : ''}</button></div>`).join('')}</div></div>`);
-    const tabs = $('.grades', app), cur = $('[aria-selected="true"]', tabs); tabs.scrollLeft = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2; // スマホで、選んだ学年を見える所へ
-    Sound.bgm('home');
-    on('[data-grade]', (_, b) => { const g = blocker(+b.dataset.grade); if (g) { Sound.sfx.oops(); locked(g); return; } Sound.sfx.tap(); grade = +b.dataset.grade; if (!free) { P.grade = grade; save(); } home(); });
-    on('[data-unit]', (_, b) => { Sound.sfx.tap(); begin(units.find((u) => u.id === b.dataset.unit)); });
-    on('.day', () => { Sound.sfx.tap(); today(); });
-    on('.mix', () => { Sound.sfx.tap(); quiz(units, true); });
-    on('.parents', () => gate(parents));
-    on('.toys', () => { Sound.sfx.tap(); toyBox(); });
-    on('.freesw', () => { Sound.sfx.tap(); if (free) { free = false; home(); } else gate(() => { free = true; freeDay = null; home(); }, true); }); // 切るときはパスコード不要
-    line('choose', { mood: '' });
+    const html = `<header><div class="grades" role="tablist">${S.curriculum.filter((c) => S.grades[c.grade]).map((c) => `<button role="tab" aria-selected="${c.grade === grade}" ${blocker(c.grade) ? 'aria-disabled="true"' : ''} data-grade="${c.grade}">${blocker(c.grade) ? '🔒' : c.icon} ${c.grade}ねん</button>`).join('')}</div>${counter()}<button class="parents">おうちの方へ</button></header>
+      <div class="mapwrap">${luna(words('choose'), `<div class="tools"><button class="pill mix">🌈 おまかせ</button><button class="freesw" role="switch" aria-checked="${free}"><span></span>保護者モード</button></div>`)}
+      <div class="map">${units.map((u) => `<div class="unit"><button class="planet ${isClear(u) ? 'clear' : ''} ${u === next ? 'next' : ''}" data-unit="${u.id}"><span class="orb">${u.icon}</span><b>${u.title}</b><span class="stars" aria-label="${got(u)}こ クリア">${five(u)}</span>${seen(u) ? `<span class="stars" aria-label="スペシャル ${spDone(u).filter(Boolean).length}こ クリア">${three(u)}</span>` : ''}</button></div>`).join('')}</div></div>`;
+    const bind = () => {
+      const tabs = $('.grades', app), cur = $('[aria-selected="true"]', tabs); tabs.scrollLeft = cur.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2; // スマホで、選んだ学年を見える所へ
+      on('[data-grade]', (_, b) => { const g = blocker(+b.dataset.grade); if (g) { Sound.sfx.oops(); locked(g); return; } Sound.sfx.tap(); grade = +b.dataset.grade; if (!free) { P.grade = grade; save(); } home(); });
+      on('[data-unit]', (_, b) => { Sound.sfx.tap(); begin(units.find((u) => u.id === b.dataset.unit)); });
+      on('.mix', () => { Sound.sfx.tap(); quiz(units, true); });
+      on('.parents', () => gate(parents));
+      on('.freesw', () => { Sound.sfx.tap(); if (free) { free = false; home(); } else gate(() => { free = true; freeDay = null; home(); }, true); }); // 切るときはパスコード不要
+    };
+    return { html, bind, come: () => line('choose', { mood: '' }) };
   }
   function locked(g) { // まだ開いていない学年をおしたとき
     const c = document.createElement('div'), left = [[max(g) - stars(g), 'ほし'], [S.grades[g].length * 3 - reds(g), 'キラキラの ほし']].filter(([n]) => n).map(([n, t]) => `${t} ${n}こ`).join('と、<br>'); c.className = 'appear locked'; c.setAttribute('role', 'status');
@@ -144,18 +168,18 @@
   };
   const unitOf = (id) => S.grades[+id[1]]?.find((u) => u.id === id), most = (s) => Object.keys(s.did).sort((a, b) => s.did[b] - s.did[a]).map(unitOf).filter(Boolean); // most = きょう多く解いた単元から
   const todayNote = () => { const s = P.day?.d === DAY.key() ? P.day : null, u = s && most(s)[0]; return u ? `「きょうの ぶん」で ${s.n}問 解きました${s.retry ? `（まちがえてから考え直して正解: ${s.retry}回）` : ''}。${PRAISE.home(u)}` : '「きょうの ぶん」は、まだ解いていません。'; };
-  function today(first) { // きょうの ぶんの入り口。first: タイトルから来たとき
-    trial(false); if (blocker(grade)) grade = blocker(grade);
-    if (!free) { while (S.grades[grade].every(isDone) && S.grades[grade + 1]) grade++; P.grade = grade; } // 学年がぜんぶ終わっていたら、次の学年へ
+  const nextGrade = () => { if (!free) { while (S.grades[grade].every(isDone) && S.grades[grade + 1]) grade++; P.grade = grade; } }; // 学年がぜんぶ終わっていたら、次の学年へ
+  function todayPage(first) { // きょうの ぶんの入り口。first: タイトルから来たとき
     const s = dayNow(), fin = s.goal && s.n >= s.goal, hi = PRAISE.hello(); let goal = DAY.AMOUNTS[1];
     const names = ['ちょっと', 'いつもの', 'たっぷり'];
-    const my = screen('result today', `<div class="medal"><h2>${fin ? 'きょうの ぶん、できたね！' : s.n ? 'きょうの つづき' : 'きょうは なんもん やる？'}</h2>${s.n ? pips(s.goal, s.n) : `<div class="amounts" role="radiogroup" aria-label="なんもん やる？">${DAY.AMOUNTS.map((n, i) => `<button role="radio" aria-checked="${n === goal}" data-goal="${n}"><b>${n}</b>もん<small>${names[i]}</small></button>`).join('')}</div>`}
-      <button class="big go" id="go">${ICON.play}${fin ? 'もっと やる' : s.n ? 'つづける' : 'はじめる'}</button><div class="btns"><button class="pill" id="map">ほしの ちずへ</button></div>${weekRow()}</div>${luna(hi)}`);
-    Sound.bgm('home');
-    on('[data-goal]', (_, b) => { Sound.sfx.tap(); goal = +b.dataset.goal; $$('[data-goal]', app).forEach((x) => x.setAttribute('aria-checked', x === b)); });
-    on('#go', () => { Sound.sfx.star(); if (!s.n) s.goal = goal; daily(s); });
-    on('#map', () => { Sound.sfx.tap(); home(); });
-    if (first) line('hello', { mood: 'happy' }).then((ok) => { if (ok && run === my) $('.bubble', app).innerHTML = hi; }); // あいさつのあとは、来てくれたことをよろこぶ
+    const html = `<div class="medal"><h2>${fin ? 'きょうの ぶん、できたね！' : s.n ? 'きょうの つづき' : 'きょうは なんもん やる？'}</h2>${s.n ? pips(s.goal, s.n) : `<div class="amounts" role="radiogroup" aria-label="なんもん やる？">${DAY.AMOUNTS.map((n, i) => `<button role="radio" aria-checked="${n === goal}" data-goal="${n}"><b>${n}</b>もん<small>${names[i]}</small></button>`).join('')}</div>`}
+      <button class="big go" id="go">${ICON.play}${fin ? 'もっと やる' : s.n ? 'つづける' : 'はじめる'}</button>${weekRow()}</div>${luna(hi)}`;
+    const bind = (my) => {
+      on('[data-goal]', (_, b) => { Sound.sfx.tap(); goal = +b.dataset.goal; $$('[data-goal]', app).forEach((x) => x.setAttribute('aria-checked', x === b)); });
+      on('#go', () => { Sound.sfx.star(); nextGrade(); if (!s.n) s.goal = goal; daily(s); });
+      if (first) line('hello', { mood: 'happy' }).then(() => { if (run === my) $('.today .bubble', app).innerHTML = hi; }); // あいさつのあとは、来てくれたことをよろこぶ
+    };
+    return { html, bind, come: () => { if (s.d !== DAY.key()) hub('today'); } }; // 開いたまま日が変わっていたら、新しい日の分にする
   }
   function daily(s) { // つぎの区切りまで解く。途中でやめていたら、残りの分だけ
     trial(false); while (s.n >= s.goal) s.goal += DAY.SIZE; save();
@@ -423,11 +447,10 @@
     while (!kept && P.gift >= DAY.SIZE) { const t = GEN.pick(globalThis.TOYS), fresh = !P.toys[t.id]; P.gift -= DAY.SIZE; P.toys[t.id] = (P.toys[t.id] || 0) + 1; save(); out.push(t); await giftOpen(t, fresh); }
     return out;
   }
-  function toyBox() {
+  function toysPage() {
     const TOYS = globalThis.TOYS, owned = (t) => P.toys?.[t.id] || 0, n = TOYS.filter(owned).length;
-    screen('toys', `<header><button class="round" id="home" aria-label="ほしの ちずへ">${ICON.home}</button><div class="toyhead"><b>${n}</b>/${TOYS.length}しゅるい あつめたよ</div></header>
-      <div class="toygrid">${TOYS.map((t) => owned(t) ? `<div class="toy got"><span>${t.e}</span><small>${t.n}</small>${owned(t) > 1 ? `<i>×${owned(t)}</i>` : ''}</div>` : `<div class="toy"><span>？</span><small>まだ</small></div>`).join('')}</div>`);
-    on('#home', () => { Sound.sfx.tap(); home(); });
+    return { html: `<header><div class="toyhead"><b>${n}</b>/${TOYS.length}しゅるい あつめたよ</div></header>
+      <div class="toygrid">${TOYS.map((t) => owned(t) ? `<div class="toy got"><span>${t.e}</span><small>${t.n}</small>${owned(t) > 1 ? `<i>×${owned(t)}</i>` : ''}</div>` : `<div class="toy"><span>？</span><small>まだ</small></div>`).join('')}</div>` };
   }
   // 鍵が出て、その鍵で宝箱を開け、おもちゃが出てくる。「うけとる」でおわる
   function giftOpen(toy, fresh) {
