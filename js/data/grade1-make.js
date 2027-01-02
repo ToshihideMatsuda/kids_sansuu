@@ -55,7 +55,7 @@
     ],
     g1u08: [
       () => { const t = int(1, 5), o = int(0, 9); return Q('ぼうは なんぼん あるかな？', { type: 'sticks', tens: t, ones: o }, n3(t * 10 + o, [o * 10 + t, t * 10 + o + 10, t + o], { min: 1 }), { hint: '10の たばと ばらを わけて かぞえよう。' }); },
-      () => { const t = int(2, 9), o = int(1, 9); return Q(`10が ${t}つと、1が ${o}つで いくつ？`.replace('10つ', '10こ'), TEXT, n3(t * 10 + o, [o * 10 + t, t * 10]), { hint: `10が ${t}つで ${t}0だよ。` }); },
+      () => { const t = int(2, 9), o = int(1, 9); return Q(`10が ${t}つと、1が ${o}つで いくつ？`.replace('10つ', '10こ'), { type: 'sticks', tens: t, ones: o }, n3(t * 10 + o, [o * 10 + t, t * 10]), { hint: `10が ${t}つで ${t}0だよ。` }); },
       () => { const [a, b] = until(() => [int(11, 99), int(11, 99)], ([a, b]) => a !== b), more = pick([true, false]); return Q(`${more ? 'おおきい' : 'ちいさい'} かずは どっちかな？`, { type: 'eq', s: `${a}　${b}` }, { choices: [a + '', b + ''], answer: a > b === more ? 0 : 1 }, { pick: true, hint: 'まず 十のくらいを くらべよう。' }); },
       () => { const st = pick([1, 1, 2, 5, 10]), f = st === 1 ? int(20, 115) : st === 10 ? int(1, 7) * 10 : int(0, 15) * st, s = seq(f, st), at = int(1, 3); return Q('□に はいる かずは なにかな？', { type: 'eq', s: row(s, at) }, n3(s[at], [s[at] + 1, s[at] - 1, s[at] + 10]), { hint: 'いくつずつ ふえて いるかな？' }); },
       () => { const n = int(1, 20); return Q(`100と ${n}で いくつ？`, TEXT, n3(100 + n, [n * 10 + 100, 100 - n, 110 + n]), { eq: `100 ＋ ${n} ＝ ?`, hint: '100の つぎは 101、102…と つづくよ。' }); },

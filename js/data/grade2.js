@@ -78,7 +78,7 @@
     ] },
     { id: 'g2u10', title: '九九の きまり', icon: '✨', mext: 'A(3)ア(ウ)(オ)・イ', area: A, make: [
       () => { const a = int(2, 9), b = int(2, 9); return Q('□に はいる かずは？', { type: 'array', r: a, c: b, e: '🔵' }, nums(a, [b === a ? a + 2 : b, a * b], { min: 1 }), { formula: `${a} × ${b} ＝ ${b} × □`, hint: 'かける じゅんばんを かえても、こたえは おなじだよ。' }); },
-      () => { const a = int(2, 9), b = int(2, 8); return Q(`${a} × ${b + 1}は、${a} × ${b}より いくつ おおきい？`, TEXT, nums(a, [b, b + 1, 1, a * b], { min: 1 }), { eq: `${a} × ${b} ＋ □ ＝ ${a} × ${b + 1}`, hint: `${a}のだんは、${a}ずつ ふえるよ。` }); },
+      () => { const a = int(2, 9), b = int(2, 8); return Q(`${a} × ${b + 1}は、${a} × ${b}より いくつ おおきい？`, { type: 'array', c: a, r: b + 1, e: '●' }, nums(a, [b, b + 1, 1, a * b], { min: 1 }), { eq: `${a} × ${b} ＋ □ ＝ ${a} × ${b + 1}`, hint: `${a}のだんは、${a}ずつ ふえるよ。` }); },
       () => { const a = int(2, 9), b = int(10, 12); return Q('九九の つづき。いくつかな？', null, nums(a * b, [a * 9, a * (b + 1), a * (b - 1)]), { formula: pick([true, false]) ? `${a} × ${b} ＝ ?` : `${b} × ${a} ＝ ?`, hint: `${a} × 9 ＝ ${a * 9}。そこから ${a}ずつ ふやそう。` }); },
       () => { const n = pick([12, 16, 18, 24, 36, 8, 6, 20, 30, 15, 14, 21, 28, 32, 35, 40, 42, 45, 48, 54, 56, 63, 72]), all = []; for (let a = 2; a < 10; a++) for (let b = 2; b < 10; b++) all.push([a, b]); const [x, y] = pick(all.filter(([a, b]) => a * b === n)), bad = some(all.filter(([a, b]) => a * b !== n && Math.abs(a * b - n) < 9), 3).map((p) => p.join(' × ')); return Q(`こたえが ${n}に なる 九九は どれ？`, TEXT, words(`${x} × ${y}`, bad), { eq: `${x} × ${y} ＝ ${n}`, hint: 'ひとつずつ けいさん して みよう。' }); },
     ] },
