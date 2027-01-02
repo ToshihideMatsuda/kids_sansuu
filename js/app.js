@@ -64,13 +64,15 @@
   const five = (u, now) => Array.from({ length: SET }, (_, i) => `<i class="${i < got(u) ? 'on' : ''} ${i === now ? 'now' : ''}">${ICON.star}</i>`).join('');
   const three = (u, now, cls = '') => spDone(u).map((on, i) => kira(on, `${i + SET === now ? 'now' : ''} ${cls}`, i)).join('');
   const kira = (on, cls = '', i = 0) => `<i class="kira ${on ? 'on' : ''} ${cls}" style="--d:${i * 200}ms">${ICON.star}</i>`; // スペシャルのキラキラの星
-  // 問題文の読み上げ（端末の読み上げ）。自動では読まず、スピーカーを押したときだけ。画面が変わったら止める
-  const stopReading = () => { VoiceParts.stop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  // 問題文の読み上げ。「こえ」がオンなら問題が出たときに必ず読み、「よむ」を押すともう一度読む。答えたとき・画面が変わったとき・「こえ」を切ったときは止める
+  let reading = 0, ducked = false;
+  const loud = () => { if (ducked) Sound.duck(ducked = false); };
+  const stopReading = () => { reading++; VoiceParts.stop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); loud(); };
   const readAloud = (text) => { // ルナの声の部品で読む。部品が足りないときだけ、端末の読み上げ
-    stopReading();
-    if (VoiceParts.say(text)) return;
-    if (!('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(VoiceParts.speakable(text)); u.lang = 'ja-JP'; u.rate = 0.85;
+    stopReading(); const my = reading, end = () => { if (my === reading) loud(); }; Sound.duck(ducked = true);
+    if (VoiceParts.say(text, end)) return;
+    if (!('speechSynthesis' in window)) return end();
+    const u = new SpeechSynthesisUtterance(VoiceParts.speakable(text)); u.lang = 'ja-JP'; u.rate = 0.85; u.onend = u.onerror = end;
     speechSynthesis.speak(u);
   };
   // 画面を消さない（iPad の自動ロックで暗くならないように）。画面にふれたとき・戻ったときに取り直す
@@ -88,7 +90,7 @@
   function voiceButton() { // ルナの声のオン・オフ。どの画面でも上に出しておく
     const b = document.createElement('button'), draw = () => { b.setAttribute('aria-checked', Sound.voiceOn); b.innerHTML = `${ICON.voice}<span>こえ</span>`; const v = $('video', app); if (v) v.muted = !Sound.voiceOn; };
     b.className = 'voice'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'あんないの こえ');
-    b.addEventListener('click', () => { Sound.unlock(); Sound.set('voice', !Sound.voiceOn); draw(); $('.switch[data-k=voice]', app)?.setAttribute('aria-checked', Sound.voiceOn); });
+    b.addEventListener('click', () => { Sound.unlock(); Sound.set('voice', !Sound.voiceOn); if (!Sound.voiceOn) stopReading(); draw(); $('.switch[data-k=voice]', app)?.setAttribute('aria-checked', Sound.voiceOn); });
     draw(); ($('header', app) || app).append(b);
   }
   const on = (sel, fn) => $$(sel, app).forEach((b) => b.addEventListener('click', (e) => { Sound.unlock(); fn(e, b); }));
@@ -265,15 +267,16 @@
       if (day && sp && !shown) { shown = true; appear(); }
       on('#home', () => { Sound.sfx.tap(); home(); });
       on('#read', () => { Sound.sfx.tap(); readAloud(K(q.text)); }); // 漢字に直した文を読ませる
+      if (Sound.voiceOn) readAloud(K(q.text)); // 「つぎへ」などを押した流れの中で鳴らす（待ってから鳴らすと、iPad の Safari が止めることがある）
       // 紙の上は、いつでもペン。絵に初めて印を付けたときは、数える音も鳴らす
       pen($('.paper', app), (el) => { if (solved || el.dataset.n) return; el.dataset.n = ++n; Sound.sfx.count(n); }, () => { n = 0; $$('[data-n]', app).forEach((el) => delete el.dataset.n); });
       const wrong = async () => {
-        misses++; Sound.sfx.oops(); await wait(350); if (run !== my || solved) return;
+        misses++; stopReading(); Sound.sfx.oops(); await wait(350); if (run !== my || solved) return;
         const key = misses % 2 ? 'oops1' : 'oops2', good = `<b class="good">${PRAISE.tried()}</b>`; // まず、考えたことをほめる。それからヒント
         if (await line(key, { mood: 'think', bubble: good + words(key) }) && run === my && !solved) $('.bubble', app).innerHTML = good + K(input && misses >= 3 ? 'うすい すうじが こたえだよ。おなじ すうじを いれて みよう。' : q.hint);
       };
       const correct = async (b) => {
-        solved = true; b.classList.add('right'); app.classList.add('solved'); Sound.stop(); Sound.sfx.good();
+        solved = true; b.classList.add('right'); app.classList.add('solved'); Sound.stop(); stopReading(); Sound.sfx.good();
         reveal(q);
         const r = (P.units[u.id] ||= { ok: 0, first: 0 }), had = sp ? spDone(u)[q.t] : isClear(u), star = !had && (sp ? misses < 2 : !misses); // 星は、ふつうの問題は1回で正解したとき。スペシャルはまちがい1回までのとき
         const date = DAY.key(), retried = misses > 0 && misses < 3; P.gift = (P.gift || 0) + 1; r.at = date; if (!P.days.includes(date)) P.days = [...P.days, date].slice(-60); // おもちゃは、区切りの所でまとめて出す（payout）

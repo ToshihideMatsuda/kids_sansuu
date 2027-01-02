@@ -63,18 +63,18 @@
 
   let cur = null, token = 0;
   const stop = () => { token++; if (cur) { cur.onended = cur.onerror = null; cur.pause(); cur = null; } };
-  // 部品をつなげて鳴らす。全部そろっているときだけ鳴らして true を返す
-  const say = (html) => {
+  // 部品をつなげて鳴らす。全部そろっているときだけ鳴らして true を返す。最後まで鳴ったら（鳴らせなかったときも）end を呼ぶ。stop() で止めたときは呼ばない
+  const say = (html, end = () => {}) => {
     const list = parts(html), have = new Set(root.SANSUU_PARTS || []);
     if (!list || !list.length || list.some((p) => !have.has(p.file))) return false;
     stop();
     const my = token; let i = 0;
     const next = () => {
       if (my !== token) return;
-      if (i >= list.length) { cur = null; return; }
+      if (i >= list.length) { cur = null; return end(); }
       const a = new Audio('audio/parts/' + list[i++].file);
       cur = a; a.onended = a.onerror = next;
-      a.play().catch(() => { if (my === token) cur = null; });
+      a.play().catch((e) => { if (my === token && cur === a && e.name === 'NotAllowedError') { cur = null; end(); } }); // 読みこめない部品は onerror で飛ばす
     };
     next();
     return true;

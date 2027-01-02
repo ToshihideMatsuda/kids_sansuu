@@ -57,6 +57,7 @@
   const level = (speaking) => music && music.gain.setTargetAtTime(!A.musicOn ? 0 : speaking ? 0.09 : 0.32, ctx.currentTime, 0.15);
   A.bgm = (name) => { if (!ctx) return; if (name !== tune) { tune = name; step = 0; } clearInterval(timer); timer = name ? setInterval(schedule, 90) : 0; level(!el.paused); };
 
+  A.duck = (on) => level(on); // 問題文を読んでいる間だけ、BGM を小さくする
   A.stop = () => { token++; cancel?.(); cancel = hush = null; el.pause(); level(false); };
   // 読み終わったら resolve(true)、途中で止められたら resolve(false)。声が出せなくても必ず終わる。
   A.say = (key, text, onTalk = () => {}) => {
