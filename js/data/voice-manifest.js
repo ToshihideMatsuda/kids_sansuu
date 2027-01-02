@@ -44,6 +44,5 @@ globalThis.SANSUU_VOICE = {
 "sys-praise5": "be6d45cb9d",
 "sys-retryok": "4f5bdad58f",
 "sys-soon": "f9c1b0449f",
-"sys-start": "b2978bc5b7",
-"sys-tryagain": "bc03e69b90"
+"sys-start": "b2978bc5b7"
 };
